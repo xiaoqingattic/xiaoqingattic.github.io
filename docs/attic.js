@@ -75,6 +75,7 @@ function journal(step = 0) {
   $('#prev').onclick = () => journal(-1);
   $('#next').onclick = () => journal(1);
   $('#palette').onclick = () => lab();
+  writeLink(sheet.id, '用这幅画写明信片');
 }
 sheets.forEach((sheet, index) => {
   const card = document.createElement('button');
@@ -192,6 +193,7 @@ document.querySelectorAll('[data-story]').forEach(button => {
   button.onclick = () => {
     openPaper('书房  ·  小晴短篇', button.querySelector('b').textContent, '<article></article>');
     $('#paper article').append($('#' + button.dataset.story).content.cloneNode(true));
+    writeLink(button.dataset.story === 'post' ? 'mushroom' : 'orange', '去蜗牛邮局写张明信片');
   };
 });
 const choices = [...document.querySelectorAll('.sheet, [data-story], .play button')];

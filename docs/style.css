@@ -205,6 +205,41 @@ dialog::backdrop { background: #34231888; backdrop-filter: blur(4px) }
   .tools,.pager,#hint,#counter { margin-top: 6px }
   #hint { font-size: 13px; min-height: 22px }
 }
+#postcard { margin-bottom: 64px }
+#post-title:focus { outline: none }
+.desk { display: grid; grid-template-columns: minmax(0,1.48fr) minmax(300px,1fr); gap: 5%; align-items: center }
+.print { aspect-ratio: 8/5; transform: rotate(-1.5deg); background: #fffdf5; box-shadow: 0 1px 2px #72492338, 1px 8px 20px #76582d20; transition: transform .25s }
+.desk:focus-within .print { aspect-ratio: 8/5; transform: rotate(0) }
+#preview { width: 100%; height: auto; aspect-ratio: 8/5 }
+#preview:not([src]) { display: none }
+.print:has(#preview:not([src])) { display: grid; place-items: center; color: var(--muted) }
+.print:has(#preview:not([src]))::after { content: "等待印制…"; font: 20px var(--pen) }
+.letter { min-width: 0 }
+#themes,.greeting,.post-actions { display: flex; align-items: center; justify-content: space-between }
+#themes { gap: 6px }
+#themes button { flex: 1; border: 1px solid var(--line); padding: 7px 0; border-radius: 5px; color: var(--muted); font-size: 15px; min-height: 42px }
+#themes [aria-pressed=true] { border-color: var(--leaf); background: #e9eede; color: var(--leaf); font-weight: 600 }
+.greeting { margin: 15px 0 5px; min-height: 38px }
+.greeting label { font: bold 19px var(--song) }
+#suggest,#count { font-size: 14px; color: var(--clay); padding: 6px 0 }
+#message { display: block; width: 100%; background: #fffef9; border: 1px solid var(--line); border-radius: 5px; padding: 10px 14px; resize: vertical; min-height: 106px; color: var(--ink); font: 17px/1.7 var(--pen) }
+#message::placeholder { color: #766452; opacity: 1 }
+#message:focus { outline: 2px solid var(--leaf); outline-offset: 1px }
+.post-actions { justify-content: start; gap: 19px; margin-top: 19px }
+#save[aria-disabled=true] { opacity: .6; cursor: wait }
+#privacy { font-size: 13px; color: var(--muted); line-height: 1.55 }
+#status:not(:empty) { display: block; margin-top: 8px; font-size: 14px; color: var(--clay) }
+.write { color: var(--leaf); border-bottom: 1px solid; display: inline-block; padding: 5px 0; margin-top: 13px; font-size: 15px }
+@media (max-width: 760px) {
+  #postcard { margin-bottom: 36px }
+  .desk { grid-template-columns: minmax(0,1fr); gap: 22px }
+  #themes button { font-size: 14px }
+  .greeting { margin-top: 8px }
+  #save { padding-inline: 16px; font-size: 15px; letter-spacing: .03em; gap: 6px }
+  .post-actions { gap: 12px; margin-top: 14px }
+  #privacy { font-size: 12px }
+  nav { font-size: clamp(13px,3.65vw,14px); letter-spacing: 0 }
+}
 @media(prefers-reduced-motion:reduce) {
   html { scroll-behavior: auto }
   * { transition: none !important }

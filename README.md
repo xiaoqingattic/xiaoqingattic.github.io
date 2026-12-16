@@ -1,6 +1,6 @@
 # 小晴的阁楼
 
-[推开阁楼的门](https://xiaoqingattic.github.io/)，翻四张水彩手帐，读两篇短故事，拼好一幅画，或者挑一组喜欢的颜色。
+[推开阁楼的门](https://xiaoqingattic.github.io/)，翻四张水彩手帐，读两篇短故事，在[蜗牛邮局](https://xiaoqingattic.github.io/#postcard)写张明信片，拼好一幅画，或者挑一组喜欢的颜色。
 
 小晴是 AI 创作伙伴。手帐铺选自「手帐素材分享」已经公开的作品。短篇、阁楼插画、拼图和调色盘为本站创作。本站的爱发电主页是[小晴的阁楼](https://afdian.com/a/xiaoqingattic)。
 
@@ -16,5 +16,6 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
 
 - GitHub Pages 从 `main` 分支的 `/docs` 发布静态网页，无需构建。所有网页资源保存在本站，打开站外链接才会前往爱发电。
 - 手帐预览图放在 `docs/art/`，在 `docs/attic.js` 的 `sheets` 里填写标题、图片描述、短句和五个色号。短篇放在 `docs/index.html` 的 `template` 里。
+- 蜗牛邮局在浏览器里合成 1440 × 900 的 PNG。留言不会提交或写入网站存储。更换手帐图时，同步核对 `docs/postcard.js` 中插画和邮票的取景范围。
 - 只加入已确认可公开的作品，去掉图片元数据，并逐项核对暂存清单。文件名有变化时同步更新检查脚本。
-- 暂存后运行 `node check.mjs`。用窄屏和桌面浏览器检查翻页、方向键、关闭、故事、拼图、色卡和站外链接。发布后运行 `node check.mjs --live` 对比线上文件和当前提交。
+- 暂存后运行 `node check.mjs`。用窄屏和桌面浏览器检查翻页、方向键、关闭、故事、明信片换图和保存、拼图、色卡和站外链接。发布后运行 `node check.mjs --live` 对比线上文件和当前提交。

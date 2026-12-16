@@ -6,13 +6,13 @@ const live = process.argv.includes('--live');
 const git = (...args) => execFileSync('git', args, { maxBuffer: 4 * 1024 * 1024 });
 const files = [
   '.gitignore', 'README.md', 'check.mjs', 'docs/.nojekyll',
-  'docs/attic.js', 'docs/index.html', 'docs/style.css', 'docs/art/sun.svg',
+  'docs/attic.js', 'docs/postcard.js', 'docs/index.html', 'docs/style.css', 'docs/art/sun.svg',
   ...['ants', 'attic', 'lotus', 'mushroom', 'orange'].map(id => 'docs/art/' + id + '.webp')
 ].sort();
 const list = live ? git('ls-tree', '-r', '--name-only', 'HEAD') : git('ls-files');
 assert.deepEqual(list.toString().trim().split('\n'), files, 'Check public file list');
 const base = 'https://xiaoqingattic.github.io/';
-const destinations = new Set([base, 'https://afdian.com/a/xiaoqingattic', 'http://127.0.0.1:8080/']);
+const destinations = new Set([base, base + '#postcard', 'https://afdian.com/a/xiaoqingattic', 'http://127.0.0.1:8080/']);
 const sensitive = /\/Users\/|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b1[3-9]\d{9}\b|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[\w]{30,}|-----BEGIN [\w ]*PRIVATE KEY-----/i;
 
 for (const file of files) {
@@ -44,5 +44,7 @@ for (const file of files) {
   }
 }
 
-execFileSync(process.execPath, ['--check', 'docs/attic.js']);
+for (const file of files.filter(name => name.endsWith('.js'))) {
+  execFileSync(process.execPath, ['--check', file]);
+}
 console.log(files.length + ' files checked' + (live ? ' against HEAD and the live site' : ' against the index'));
