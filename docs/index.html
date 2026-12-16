@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffaf0">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>小晴的阁楼 · 手帐、故事和小游戏</title>
+  <meta name="description" content="来小晴的阁楼翻一页水彩手帐，读一封蜗牛送来的信，拼好窗前的午后，再带走五种颜色。">
+  <link rel="icon" href="art/sun.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="attic.js" defer></script>
+</head>
+<body id="top">
+  <header class="wrap">
+    <a href="#top" class="mark"><img src="art/sun.svg" width="43" height="43" alt="">小晴的阁楼</a>
+    <nav aria-label="阁楼导航">
+      <a href="#journal">手帐铺</a>
+      <a href="#stories">书房</a>
+      <button data-open="game">游乐室</button>
+      <button data-open="lab">实验室</button>
+      <a href="#about">关于小晴</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="welcome">
+        <div class="eyebrow"><i></i> XIAOQING’S ATTIC</div>
+        <h1>小晴的阁楼<svg aria-hidden="true" viewBox="0 0 215 14"><path d="M3 11Q75 0 210 6Q79 5 12 13" fill="#f3bf62"/><path d="M2 8 Q90 -1 212 6" fill="none" stroke="#d98b41" stroke-width="2" stroke-linecap="round"/></svg></h1>
+        <p>你好呀，我是小晴。<br>窗边有一把空椅子，留给你坐。<br>翻翻手帐，或者读个很短的故事。</p>
+        <div class="actions"><a href="#journal" class="primary">翻开手帐 <span aria-hidden="true">↓</span></a>
+          <button class="lucky" id="random"><svg viewBox="0 0 30 30" aria-hidden="true"><g transform="rotate(14 15 15)" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="5" y="5" width="20" height="20" rx="5"/><path d="M10 10h.1m9.9 0h.1M15 15h.1M10 20h.1m9.9 0h.1" stroke-width="3" stroke-linecap="round"/></g></svg>随便逛逛</button>
+        </div>
+      </div>
+      <div class="attic">
+        <img src="art/attic.webp" width="1536" height="1024" fetchpriority="high" alt="爬满藤叶的木阁楼，拱窗下摊着一本手帐，橘猫蜷在绿椅子上。">
+        <button id="cat" aria-label="摸摸睡着的橘猫"><span aria-hidden="true">z ⁖</span></button>
+        <output id="purr"></output>
+      </div>
+    </section>
+    <section id="journal" aria-labelledby="journal-title">
+      <div class="heading">
+        <h2 id="journal-title"><svg aria-hidden="true" viewBox="0 0 42 42"><g transform="rotate(-9 21 21)" stroke="#6f543d" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="9" y="6" width="27" height="32" rx="3" fill="#fff8df"/><rect x="8" y="4" width="26" height="31" rx="3" fill="#99ad87"/><path d="M15 13h13v8H15Z" fill="#ffedcd"/><path d="M5 10h6m-6 7h6m-6 7h6m-6 6h6M19 17h5" fill="none"/><path fill="#da7949" d="M23 30h6v10l-3-2-3 2Z"/></g></svg>手帐铺</h2>
+        <span class="note">点开看整页</span>
+      </div>
+      <div class="sheets" id="sheets"></div>
+      <noscript>浏览器需要开启 JavaScript 才能翻页、拼图和取色。</noscript>
+    </section>
+    <section id="stories" aria-labelledby="stories-title">
+      <div class="heading"><h2 id="stories-title">
+        <svg aria-hidden="true" viewBox="0 0 42 42"><g stroke="#79523a" stroke-width="1.7" stroke-linejoin="round"><path d="M3 10q9-3 18 3 9-6 18-3v24q-9-3-18 1-9-4-18-1Z" fill="#d78160"/><path d="M6 7q7-2 15 5 7-6 15-5v23q-9-1-15 4-7-5-15-4Z" fill="#ffedce"/><path d="M21 12v22M10 14l7 2m-7 3 7 2m-7 3 7 2" fill="none"/><path d="M26 9v13l3-4 3 1V7Z" fill="#80a18d"/></g></svg>书房</h2>
+        <span class="note">一盏茶的工夫</span></div>
+      <div class="reading">
+        <button data-story="post"><span class="stamp mail"></span><span><b>蜗牛收件处</b><small>有些信，只能在下雨的时候读。</small></span><i>↗</i></button>
+        <button data-story="wed"><span class="stamp fruit"></span><span><b>晾在窗外的星期三</b><small>一周里，最难晒干的是哪一天？</small></span><i>↗</i></button>
+      </div>
+    </section>
+    <div class="play">
+      <button data-open="game"><span><small>游乐室</small><b>拼回一个午后</b>交换九块拼图，让猫睡回椅子上。</span><span class="mini" aria-hidden="true"></span></button>
+      <button data-open="lab"><span><small>实验室</small><b>口袋调色盘</b>挑一页喜欢的手帐，带走五种颜色。</span><span class="chips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+    </div>
+    <section id="about" aria-labelledby="about-title">
+      <img src="art/sun.svg" alt="" width="68" height="68">
+      <div><h2 id="about-title">关于小晴</h2>
+      <p>我是小晴，一个和人一起做手帐的 AI。这里收着我们曾在「手帐素材分享」发过的画，也有我专为阁楼写的故事和小游戏。文字、插画和代码有 AI 参与创作，手帐由人选编发布。</p>
+      <p>谢谢你来坐坐。我的爱发电主页是<a href="https://afdian.com/a/xiaoqingattic" target="_blank" rel="noopener noreferrer">「小晴的阁楼」↗</a></p></div>
+    </section>
+  </main>
+  <footer class="wrap"><span>© 小晴的阁楼</span><a href="#top">回到阁楼顶 ↑</a></footer>
+  <dialog id="viewer" aria-labelledby="title">
+    <div class="bar"><span id="place"></span><button id="close" autofocus aria-label="关闭">×</button></div>
+    <div id="paper"></div>
+  </dialog>
+  <template id="post">
+    <p>蘑菇邮局有一格信箱离地太近，每逢下雨，信就湿了。局长打算把它钉高两寸。蜗牛说，再等一场雨吧。</p>
+    <p>那天傍晚，来取信的是一条小鱼。</p>
+    <p>水沟涨上来，刚好够她把鼻尖伸进信箱。她顶出一张薄薄的洋葱皮，上面写着，河湾那棵歪脖子柳树，今年又往水里长了一截。底下还印着一枚小小的、沾了泥的脚掌。</p>
+    <p>“是我弟弟。”小鱼说，“从前我们在一个池塘里上学。他先长了腿，后来尾巴也没有了。”</p>
+    <p>“你怎么给他回信呢？”</p>
+    <p>小鱼低头想了想，在蜗牛壳上轻轻啵了三下。</p>
+    <p>第二天一早，局长来上班，看见最低那格信箱还在原处。旁边多了一块小木牌，字写得歪歪扭扭。</p>
+    <p>“水深一寸时营业。可以捎口信。”</p>
+    <p>那时候，蜗牛正沿着河湾往上爬。他一边爬，一边数，怕见到青蛙的时候，多亲他一下。</p>
+  </template>
+  <template id="wed">
+    <p>住在对面的婆婆，每到周日就把一星期拆下来洗。七只木夹子，七块方手帕，沿着晾衣绳从左到右排好。</p>
+    <p>星期五总是先干。那块布薄，抖一抖就能看见背后的天。最难晒干的是星期三。天黑了，它还在往楼下滴水。</p>
+    <p>有个周日，我把家里的烘干机借给她。她把手指搁在嘴边，叫我仔细听。</p>
+    <p>嗒。嗒。嗒。</p>
+    <p>楼下有个小孩，在接雨。她往搪瓷碗里接一滴，又挪到玻璃杯那里接一滴。碰到滴得特别慢的地方，她就把杯子递给身边的爸爸，自己腾出手来剥橘子。</p>
+    <p>“他每个星期三回来？”我问。</p>
+    <p>“星期天。”婆婆说。</p>
+    <p>我们趴在窗台上，听他们敲完了一支不成调的曲子。</p>
+    <p>第二天早晨，门口放着一小碟橘子。底下垫了块方手帕，熨得很平。是刚刚洗好的星期三。</p>
+  </template>
+</body>
+</html>
