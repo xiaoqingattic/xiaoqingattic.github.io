@@ -193,7 +193,9 @@ document.querySelectorAll('[data-story]').forEach(button => {
   button.onclick = () => {
     openPaper('书房  ·  小晴短篇', button.querySelector('b').textContent, '<article></article>');
     $('#paper article').append($('#' + button.dataset.story).content.cloneNode(true));
-    writeLink(button.dataset.story === 'post' ? 'mushroom' : 'orange', '去蜗牛邮局写张明信片');
+    if (button.dataset.story !== 'door') {
+      writeLink(button.dataset.story === 'post' ? 'mushroom' : 'orange', '去蜗牛邮局写张明信片');
+    }
   };
 });
 const choices = [...document.querySelectorAll('.sheet, [data-story], .play button')];
