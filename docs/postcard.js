@@ -1,24 +1,28 @@
 'use strict';
 
-// The two rectangles pick the illustration and postage stamp from the same sheet.
+// All crops and paths use a common design grid per sheet. size is the original pixel size.
 const stationery = [
   {
-    id: 'mushroom', label: '蘑菇屋', ink: '#b24e36', art: [1, 136, 225, 286], stamp: [155, 446, 157, 129],
+    id: 'mushroom', size: [1024, 1536], grid: [439, 658],
+    label: '蘑菇屋', ink: '#b24e36', art: [1, 136, 225, 286], stamp: [155, 446, 157, 129],
     crop: 'M1 136H139L226 188V386L180 422H1Z',
     notes: ['这封信走得慢，\n沿途的每一朵蘑菇，\n它都进去坐了一会儿。', '下雨了。\n要是碰见一只蜗牛，\n请替我亲它三下。']
   },
   {
-    id: 'orange', label: '分橘子', ink: '#b46524', art: [9, 6, 272, 206], stamp: [182, 381, 192, 107],
+    id: 'orange', size: [1086, 1448], grid: [493, 658],
+    label: '分橘子', ink: '#b46524', art: [9, 6, 272, 206], stamp: [182, 381, 192, 107],
     stampCrop: 'M182 381H271L310 398H374V488H182Z',
     notes: ['我把橘子分了两半。\n多出来的那一瓣，\n趁你没看，放你那边了。', '剥完橘子才想起你。\n这张纸的右下角，\n闻起来应该很甜。']
   },
   {
-    id: 'lotus', label: '荷花', ink: '#a74e63', art: [40, 407, 204, 231], stamp: [144, 127, 82, 77],
+    id: 'lotus', size: [1080, 1440], grid: [493, 658],
+    label: '荷花', ink: '#a74e63', art: [40, 407, 204, 231], stamp: [144, 127, 82, 77],
     crop: 'M40 446H104L136 407H244V544L217 574L204 638H40Z',
     notes: ['把夏天借给你几天。\n还的时候，\n带一阵晚风就好。', '有一滴雨没落进池塘。\n荷叶把它留下来，\n等你照镜子。']
   },
   {
-    id: 'ants', label: '小蚂蚁', ink: '#526749', art: [428, 49, 168, 116], stamp: [220, 31, 95, 135],
+    id: 'ants', size: [1080, 1182], grid: [601, 658],
+    label: '小蚂蚁', ink: '#526749', art: [428, 49, 168, 116], stamp: [220, 31, 95, 135],
     notes: ['搬家那天，\n我俩抬着一块饼干，\n一路吃到了新家。', '你说路太远。\n我就从这头出发，\n替你走一半。']
   }
 ];
@@ -50,8 +54,14 @@ function drawCard(ctx, sheet, image, title, lines, date) {
     ctx.fillStyle = color;
     ctx.fillRect(x, y, w, h);
   }
+  const sx = image.naturalWidth / sheet.grid[0], sy = image.naturalHeight / sheet.grid[1];
+  ctx.imageSmoothingQuality = 'high';
   function picture(rect, x, y, w, h, crop) {
-    const scale = Math.min(w / rect[2], h / rect[3]);
+    const [left, top, rw, rh] = rect;
+    if (left < 0 || top < 0 || rw <= 0 || rh <= 0 ||
+        left + rw > sheet.grid[0] || top + rh > sheet.grid[1]) throw Error('Invalid crop');
+    // Fit within the layout and never enlarge a source pixel.
+    const scale = Math.min(w / rw, h / rh, sx, sy);
     const width = rect[2] * scale, height = rect[3] * scale;
     ctx.save();
     ctx.globalCompositeOperation = 'multiply';
@@ -60,7 +70,7 @@ function drawCard(ctx, sheet, image, title, lines, date) {
     ctx.scale(scale, scale);
     ctx.translate(-rect[0], -rect[1]);
     if (crop) ctx.clip(new Path2D(crop));
-    ctx.drawImage(image, ...rect, ...rect);
+    ctx.drawImage(image, left * sx, top * sy, rw * sx, rh * sy, ...rect);
     ctx.restore();
   }
 
@@ -73,7 +83,13 @@ function drawCard(ctx, sheet, image, title, lines, date) {
     }
   }
   line(669, 95, 2, 710, '#dacbb6');
-  picture(sheet.art, 76, 87, 544, 598, sheet.crop);
+  if (sheet.id === 'ants') {
+    picture([5, 4, 196, 181], 84, 82, 314, 290);
+    picture(sheet.art, 314, 361, 302, 209);
+    picture([20, 330, 565, 88], 65, 587, 566, 90);
+  } else {
+    picture(sheet.art, 76, 87, 544, 598, sheet.crop);
+  }
   text(title, 348, 773, 'bold 45px ' + pen, sheet.ink, 510);
   line(310, 802, 76, 3, sheet.ink);
 
@@ -148,6 +164,8 @@ function setUpPostOffice() {
   let suggestion = 0;
   let revision = 0;
   let url;
+  let image;
+  let imageSheet;
 
   function render() {
     const version = ++revision;
@@ -175,17 +193,24 @@ function setUpPostOffice() {
       return;
     }
     const original = sheets.find(item => item.id === sheet.id);
-    const image = document.querySelector('.sheet img[src="art/' + sheet.id + '.webp"]');
+    if (sheet !== imageSheet || (image.complete && !image.naturalWidth)) {
+      preview.removeAttribute('src');
+      preview.alt = '正在印制明信片';
+      imageSheet = sheet;
+      image = new Image();
+      image.src = sheetSource(sheet);
+    }
     const now = new Date();
     const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('.');
     const fail = () => {
       if (version !== revision) return;
       preview.removeAttribute('src');
       preview.alt = '预览暂时不可用';
-      status.textContent = '明信片没印好，请重新选一幅画试试。';
+      status.textContent = '高清原图暂时无法使用，请刷新网页或换一幅画试试。';
     };
     image.decode().then(() => {
       if (version !== revision) return;
+      if (image.naturalWidth !== sheet.size[0] || image.naturalHeight !== sheet.size[1]) return fail();
       drawCard(ctx, sheet, image, original.title, lines, date);
       canvas.toBlob(blob => {
         if (!blob) return fail();

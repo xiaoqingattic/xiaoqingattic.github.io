@@ -64,8 +64,11 @@ function turn(step) {
   current = (current + step + sheets.length) % sheets.length;
   return sheets[current];
 }
+function sheetSource(sheet) {
+  return 'art/' + sheet.id + '.webp?v=hd1';
+}
 function sheetArt(sheet, className) {
-  return '<img src="art/' + sheet.id + '.webp" alt="' + sheet.alt + '" class="' + className + '">';
+  return '<img src="' + sheetSource(sheet) + '" alt="' + sheet.alt + '" class="' + className + '">';
 }
 function journal(step = 0) {
   const sheet = turn(step);
