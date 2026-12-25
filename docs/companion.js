@@ -158,9 +158,9 @@
   };
 
   async function openModel(base, targetCanvas) {
-    const { FileReferences: r } = await json(base + 'Qing.model3.json');
+    const { FileReferences: r } = await json(base + 'Qing.model3.json?v=q10c');
     const [mocBytes, meta, images] = await Promise.all([
-      get(base + r.Moc).then(x => x.arrayBuffer()),
+      get(base + r.Moc + '?v=q10c').then(x => x.arrayBuffer()),
       json(base + r.DisplayInfo),
       Promise.all(r.Textures.map(async path => {
         const img = new Image();
@@ -419,8 +419,8 @@
 
     if (!paused || dragging || prevPhase !== phase || Math.abs(tx - dx) > 0.002 || Math.abs(ty - dy) > 0.002) {
       const state = { ...values, ...face };
-      state.ParamAngleX += dx * 28;
-      state.ParamAngleY += dy * 24;
+      state.ParamAngleX += dx * (dragging ? 27 : 22);
+      state.ParamAngleY += dy * (dragging ? 22 : 17);
       state.ParamEyeBallX += dx;
       state.ParamEyeBallY += dy;
       if ('ParamBodyAngleX' in state) state.ParamBodyAngleX += dx * 6;
