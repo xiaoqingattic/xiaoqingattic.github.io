@@ -54,6 +54,61 @@ let current = 0;
 let paging = null;
 let lastTrigger;
 
+const root = document.documentElement;
+const paletteButtons = document.querySelectorAll('[data-palette]');
+const paletteKey = 'attic.palette';
+let activePalette = 'attic';
+let paletteTransition;
+
+function applyPalette(id) {
+  const sheet = sheets.find(item => item.id === id);
+  activePalette = sheet ? id : id === 'blue' ? 'blue' : 'attic';
+  root.dataset.palette = activePalette;
+  paletteButtons.forEach(button => {
+    button.setAttribute('aria-pressed', button.dataset.palette === activePalette);
+  });
+  sheet?.colors.forEach(([, hex], index) => root.style.setProperty('--paint' + index, hex));
+  $('meta[name="theme-color"]').content = getComputedStyle(document.body).backgroundColor;
+}
+
+let savedPalette;
+try { savedPalette = localStorage.getItem(paletteKey); } catch { /* 本地存储不可用 */ }
+applyPalette(savedPalette);
+
+function changePalette(event, id) {
+  paletteTransition?.skipTransition();
+  paletteTransition = null;
+  if (id === activePalette) return;
+  const rect = event.currentTarget.getBoundingClientRect();
+  const x = event.detail ? event.clientX : rect.left + rect.width / 2;
+  const y = event.detail ? event.clientY : rect.top + rect.height / 2;
+  const update = () => {
+    if (viewer.open) viewer.close();
+    applyPalette(id);
+    try { localStorage.setItem(paletteKey, id); } catch { /* 临时浏览也可以换色 */ }
+  };
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    update();
+    return;
+  }
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  root.style.setProperty('--x', x + 'px');
+  root.style.setProperty('--y', y + 'px');
+  root.style.setProperty('--radius', Math.ceil(radius) + 'px');
+  // 快速连点时，被跳过的动画也会执行回调，只应用最后一次选择。
+  const transition = document.startViewTransition(() => {
+    if (paletteTransition === transition) update();
+  });
+  paletteTransition = transition;
+  transition.finished.finally(() => {
+    if (paletteTransition === transition) paletteTransition = null;
+  });
+}
+
+paletteButtons.forEach(button => {
+  button.onclick = event => changePalette(event, button.dataset.palette);
+});
+
 function openPaper(place, title, body, page = null) {
   paging = page;
   $('#place').textContent = place;
@@ -121,7 +176,12 @@ function lab(step = 0) {
   openPaper('实验室  ·  口袋调色盘', sheet.title,
     '<p>照着这页手帐配的五种颜色。点一下就能复制色号。</p>' +
     sheetArt(sheet, 'sample') + '<div id="swatches"></div><output id="hint"></output>' +
+    '<button id="apply-palette" class="primary"></button>' +
     '<div class="pager"><button id="prev">← 上一组</button><button id="original">看手帐</button><button id="next">下一组 →</button></div>', lab);
+  const apply = $('#apply-palette');
+  apply.disabled = activePalette === sheet.id;
+  apply.textContent = apply.disabled ? '阁楼正在用这组颜色' : '给阁楼换上这组颜色';
+  apply.onclick = event => changePalette(event, sheet.id);
   const hint = $('#hint');
   for (const [name, hex] of sheet.colors) {
     const button = document.createElement('button');

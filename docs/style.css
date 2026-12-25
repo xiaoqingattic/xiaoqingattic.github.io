@@ -5,9 +5,92 @@
   --clay: #a45530;
   --line: #dacbb6;
   --paper: #fffbf1;
+  --copy: #665340;
+  --hover: #284939;
+  --on-leaf: #fffbed;
+  --wash: #f3ecdc;
+  --soft: #e9eede;
+  --peach: #f9ead8;
+  --surface: #fffefa;
+  --brush: #f3bf62;
+  --stroke: #d98b41;
   --song: "Songti SC","STSong","Noto Serif CJK SC",SimSun,serif;
   --pen: "Kaiti SC","STKaiti","KaiTi",var(--song);
 }
+:root[data-palette="blue"] {
+  --paper: #f8faff;
+  --ink: #141b27;
+  --copy: #394962;
+  --muted: #516072;
+  --leaf: #3f5ddd;
+  --clay: #4056aa;
+  --line: #c7d1ef;
+  --wash: #e3e7ff;
+  --soft: #e1eaff;
+  --peach: #ede7ff;
+  --brush: #a1caff;
+  --stroke: #4f6df5;
+}
+:root[data-palette]:not([data-palette="attic"]) {
+  --on-leaf: white;
+  --hover: color-mix(in srgb, var(--leaf) 80%, var(--ink));
+  --surface: white;
+}
+:root[data-palette="blue"] body {
+  background-image: radial-gradient(ellipse at 90% 0%, #dedfff99, transparent 49%),
+    radial-gradient(ellipse at 0 80%, #c5e3ff99, transparent 54%), linear-gradient(135deg,#f8faff,#eef2ff 65%,#e3e7ff);
+  background-size: cover;
+  background-attachment: fixed;
+}
+/* 手帐里的五种颜料分别给纸、墨、按钮和两处浅彩上色。 */
+:root[data-palette]:not([data-palette="attic"],[data-palette="blue"]) {
+  --paper: color-mix(in srgb, var(--paint0) 10%, white);
+  --ink: color-mix(in srgb, var(--paint4) 65%, #11131c);
+  --copy: color-mix(in srgb, var(--paint4) 85%, #11131c);
+  --muted: var(--copy);
+  --leaf: color-mix(in srgb, var(--paint0) 35%, var(--ink));
+  --clay: color-mix(in srgb, var(--paint1) 34%, var(--ink));
+  --line: color-mix(in srgb, var(--paint4) 25%, var(--paper));
+  --wash: color-mix(in srgb, var(--paint2) 25%, white);
+  --soft: color-mix(in srgb, var(--paint3) 24%, var(--paper));
+  --peach: color-mix(in srgb, var(--paint1) 13%, var(--paper));
+  --brush: var(--paint2);
+  --stroke: var(--paint1);
+}
+:root[data-palette="snow-ears"] { --leaf: var(--paint4) }
+:root[data-palette="cloud-laundry"] { --clay: var(--paint4) }
+:root[data-palette]:not([data-palette="attic"]) .sheet { --tape: color-mix(in srgb, var(--brush) 63%, transparent) }
+:root[data-palette]:not([data-palette="attic"]) .sheet:nth-child(even) { --tape: color-mix(in srgb, var(--stroke) 46%, transparent) }
+h1 path:first-child { fill: var(--brush) }
+h1 path:last-child { stroke: var(--stroke) }
+
+::view-transition-old(root), ::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.pigment { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none }
+::view-transition-group(root) { background: color-mix(in srgb, var(--stroke) 52%, var(--paper)) }
+:root:active-view-transition::view-transition-old(root) { mask: url(#rim) }
+:root:active-view-transition::view-transition-new(root) {
+  animation: paint 1.08s cubic-bezier(.23,.12,.35,1) both;
+  mask: url(#wash);
+}
+.pigment circle { cx: var(--x); cy: var(--y) }
+/* 实心内圈补齐滤镜在视口边缘采样时留下的缝隙。 */
+.pigment .center { --inset: 85px }
+:root:active-view-transition .pigment circle {
+  animation: bloom 1.08s cubic-bezier(.23,.12,.35,1) both;
+}
+@keyframes bloom {
+  from { r: 0px }
+  to { r: calc(var(--radius) + 105px - var(--inset, 0px)) }
+}
+@keyframes paint {
+  from { opacity: .4 }
+  9%, to { opacity: 1 }
+}
+:root:active-view-transition * { transition: none !important }
+
 * { box-sizing: border-box }
 html { scroll-behavior: smooth; scroll-padding-top: 25px; }
 html:has(dialog[open]) { overflow: hidden }
@@ -20,12 +103,12 @@ body {
   background-size: 7px 9px,13px 12px;
   margin: 0;
 }
-::selection { background: #ffdf99; color: #493627 }
+::selection { background: var(--wash); color: var(--ink) }
 h1,h2,p { margin: 0 }
 h2,b,.mark { font-family: var(--song); font-weight: 700 }
 button, a { color: inherit; text-decoration: none; cursor: pointer; transition: color .2s, transform .2s, background .2s }
 button { padding: 0; background: none; font: inherit; border: 0 }
-button:focus-visible,a:focus-visible { outline: 3px solid #c36e20; outline-offset: 4px }
+button:focus-visible,a:focus-visible { outline: 3px solid var(--clay); outline-offset: 4px }
 img { display: block }
 .wrap { width: min(1120px,88%); margin: auto }
 header,nav,.mark,.eyebrow,.actions,.lucky,.primary,.heading,h2,.bar,footer,.pager,.tools { display: flex; align-items: center }
@@ -35,15 +118,54 @@ header { height: 86px; border-bottom: 1px solid var(--line) }
 nav { gap: clamp(22px,3.35vw,52px); font-size: 15px; letter-spacing: .04em }
 nav > *,footer a { padding: 9px 0 }
 nav button { letter-spacing: inherit }
+.palettes, .palettes button, .palettes span { display: flex; align-items: center }
+.palettes { gap: 5px }
+.palettes button {
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 22px 20px 24px 19px;
+  color: var(--muted);
+  font: 15px/1.6 var(--pen);
+}
+.palettes button[aria-pressed=true] { border-color: var(--leaf); color: var(--leaf); background: var(--surface) }
+.palettes button:hover { color: var(--ink); transform: translateY(-2px) }
+.palettes i {
+  width: 14px;
+  height: 17px;
+  border-radius: 60% 46% 57% 47%;
+  transform: rotate(19deg);
+  background: #365b4b;
+}
+.palettes i + i { margin-left: -3px; background: #efbb64 }
+.palettes i:last-child { background: #be6944 }
+.palettes [data-palette=blue] i { background: #4f6df5 }
+.palettes [data-palette=blue] i:nth-child(2) { background: #a1caff }
+.palettes [data-palette=blue] i:last-child { background: #c7b7f7 }
+#apply-palette { margin: 4px auto 0; padding: 8px 22px; font-size: 15px }
+#apply-palette:disabled { background: var(--soft); color: var(--ink); cursor: default }
+@media (max-width: 1020px) {
+  header { flex-wrap: wrap; height: auto; padding: 13px 0 4px; row-gap: 5px }
+  nav { order: 1; width: 100%; justify-content: space-between }
+}
+@media (max-width: 760px) {
+  header.wrap { flex-direction: row; gap: 6px }
+  .palettes button { flex-direction: column; gap: 3px; padding: 5px 8px; font-size: 12px; border-radius: 12px }
+  .palettes i { height: 13px; width: 12px }
+}
+@media (max-width: 370px) {
+  header.wrap .mark { font-size: 17px; letter-spacing: 0 }
+  .palettes button { padding-inline: 4px }
+}
 .hero { display: grid; grid-template-columns: 43% 57%; align-items: center; margin: 42px 0 64px }
 .welcome { padding-left: 4% }
 .eyebrow { font: 14px/1.2 Georgia,serif; letter-spacing: .18em; color: var(--clay); gap: 12px }
 .eyebrow i { width: 31px; height: 1px; background: currentColor }
 h1 { font: bold clamp(42px,5.28vw,71px)/1.24 var(--pen); letter-spacing: .065em; margin: 18px 0 28px -.05em; width: max-content; position: relative }
 h1 svg { position: absolute; width: 58%; bottom: -7%; right: 0; transform: rotate(-2deg) }
-.welcome p { color: #665340; line-height: 1.95; letter-spacing: .075em; font-size: clamp(16px,1.38vw,19px) }
+.welcome p { color: var(--copy); line-height: 1.95; letter-spacing: .075em; font-size: clamp(16px,1.38vw,19px) }
 .actions { gap: clamp(18px,2.6vw,34px); margin-top: 30px }
-.primary { font-size: 16px; background: var(--leaf); color: #fffbed; border-radius: 28px 30px 27px 32px; padding: 11px 24px; letter-spacing: .08em; gap: 14px; justify-content: center }
+.primary { font-size: 16px; background: var(--leaf); color: var(--on-leaf); border-radius: 28px 30px 27px 32px; padding: 11px 24px; letter-spacing: .08em; gap: 14px; justify-content: center }
 .primary span { font: 21px Georgia }
 .lucky { gap: 6px; color: var(--leaf); padding: 9px 0; font-size: 15px }
 .lucky svg { width: 25px; transition: transform .4s }
@@ -53,12 +175,12 @@ h1 svg { position: absolute; width: 58%; bottom: -7%; right: 0; transform: rotat
 #cat span { position: absolute; bottom: 90%; right: 20%; font: bold italic 21px Georgia; text-shadow: 0 0 4px white; transform: rotate(-10deg) }
 #purr:not(:empty) { position: absolute; bottom: 40%; right: 11%; padding: 5px 13px; background: var(--paper); border-radius: 12px 15px 14px 0; font: bold 17px/1.6 var(--pen); box-shadow: 2px 3px 12px #3e2d1633; pointer-events: none }
 .heading { margin: 0 0 33px; gap: 18px }
-.heading::after { content: ""; flex: 1; border-bottom: 1px dashed #cbbba1; order: 1 }
+.heading::after { content: ""; flex: 1; border-bottom: 1px dashed var(--line); order: 1 }
 h2 { font-size: 29px; gap: 11px; letter-spacing: .075em; line-height: 1.4 }
 h2 svg { width: 38px }
 .note { order: 2; color: var(--muted); font: 17px var(--pen); letter-spacing: .04em }
 .sheets { display: grid; grid-template-columns: repeat(4,1fr); gap: 2.8% }
-.sheet { --turn: -1.8deg; --tape: #ebbd72a3; position: relative; background: #fffefa; padding: 11px 11px 15px; transform: rotate(var(--turn)); box-shadow: 1px 4px 10px #76582d1c,0 0 0 1px #79572d12 }
+.sheet { --turn: -1.8deg; --tape: #ebbd72a3; position: relative; background: var(--surface); padding: 11px 11px 15px; transform: rotate(var(--turn)); box-shadow: 1px 4px 10px #76582d1c,0 0 0 1px #79572d12 }
 .sheet:nth-child(2) { --turn: 1.4deg; --tape: #adbf94b0 }
 .sheet:nth-child(3) { --turn: -1deg; --tape: #e8a999a6 }
 .sheet:nth-child(4) { --turn: 1.8deg; --tape: #90b6beb0 }
@@ -76,19 +198,19 @@ h2 svg { width: 38px }
 .fruit { background: #fff url("art/orange.webp") 0 0 / 94px auto no-repeat; transform: rotate(4deg) }
 .crumb { background: #fff url(art/ants.webp) 92% 7% / 340% auto no-repeat; transform: rotate(-3deg) }
 .knock { margin: 1.2em 0 }
-.knock summary { width: fit-content; max-width: 100%; padding: 10px 14px; background: #f5e7cc; border-radius: 4px 9px 5px 7px; color: var(--ink); font: bold 17px/1.6 var(--pen); cursor: pointer }
-.knock summary:focus-visible { outline: 3px solid #c36e20; outline-offset: 4px }
-.knock[open] summary { margin-bottom: 1.2em; color: var(--leaf); background: #e9eede }
+.knock summary { width: fit-content; max-width: 100%; padding: 10px 14px; background: var(--wash); border-radius: 4px 9px 5px 7px; color: var(--ink); font: bold 17px/1.6 var(--pen); cursor: pointer }
+.knock summary:focus-visible { outline: 3px solid var(--clay); outline-offset: 4px }
+.knock[open] summary { margin-bottom: 1.2em; color: var(--leaf); background: var(--soft) }
 .reading b,.play b { display: block; font-size: 22px; letter-spacing: .045em; color: var(--ink) }
 .reading small,.play button,.play a { color: var(--muted); font-size: 15px; text-decoration: none }
-.play button,.play a { background: #e9eede; padding: 32px; border-radius: 5px; justify-content: space-between }
-.play button + button,.play a:nth-of-type(2) { background: #f9ead8 }
-.play a:nth-of-type(1) { background: #f3ecdc }
+.play button,.play a { background: var(--soft); padding: 32px; border-radius: 5px; justify-content: space-between }
+.play button + button,.play a:nth-of-type(2) { background: var(--peach) }
+.play a:nth-of-type(1) { background: var(--wash) }
 .play b { font-size: 25px; margin: 5px 0 }
 .play small,.bar span { font-size: 14px; letter-spacing: .18em; color: var(--leaf) }
 .play button + button small { color: var(--clay) }
 .mini,.chips { width: 27%; flex: none; aspect-ratio: 1; transform: rotate(7deg) }
-.mini { background: linear-gradient(90deg, transparent 32%,#e9eede 32% 35%,transparent 35% 65%,#e9eede 65% 68%, transparent 68%),linear-gradient(0deg, transparent 32%,#e9eede 32% 35%,transparent 35% 65%,#e9eede 65% 68%,transparent 68%),url(art/attic.webp) center/cover; mix-blend-mode: multiply }
+.mini { background: linear-gradient(90deg, transparent 32%,var(--soft) 32% 35%,transparent 35% 65%,var(--soft) 65% 68%, transparent 68%),linear-gradient(0deg, transparent 32%,var(--soft) 32% 35%,transparent 35% 65%,var(--soft) 65% 68%,transparent 68%),url(art/attic.webp) center/cover; mix-blend-mode: multiply }
 .chips { display: flex; align-items: center; justify-content: center; transform: rotate(14deg) }
 .chips i { background: #3e5d51; height: 81%; width: 18%; border-radius: 15px; margin-left: -2px }
 .chips i:nth-child(2) { background: #94a980; height: 95% }
@@ -102,23 +224,23 @@ h2 svg { width: 38px }
 footer { border-top: 1px solid var(--line); font-size: 14px; padding: 16px 0 20px; color: var(--muted) }
 
 dialog { background: var(--paper); border: 0; color: inherit; padding: 0; border-radius: 8px; width: min(610px,94vw); max-width: none; max-height: 93dvh; box-shadow: 0 12px 70px #3b2b203d; overscroll-behavior: contain }
-dialog::backdrop { background: #34231888; backdrop-filter: blur(4px) }
+dialog::backdrop { background: color-mix(in srgb, var(--ink) 52%, transparent); backdrop-filter: blur(4px) }
 .bar { position: sticky; top: 0; z-index: 1; padding: 5px 15px 5px 25px; background: var(--paper); border-bottom: 1px dashed var(--line) }
 #close { width: 42px; height: 42px; font: 30px/1 Arial; color: var(--leaf) }
 #paper { padding: 20px clamp(18px,3.2vw,40px) 27px; text-align: center }
 #paper h2 { font-size: clamp(22px,4vw,27px); margin-bottom: 10px; justify-content: center }
 #paper p { color: var(--muted); font-size: 15px }
 #paper article { text-align: left; margin: 24px auto 8px; max-width: 27em }
-#paper article p { font: 18px/1.95 var(--song); margin-bottom: .85em; color: #483323 }
+#paper article p { font: 18px/1.95 var(--song); margin-bottom: .85em; color: var(--ink) }
 #paper article::after { content: "❧"; display: block; text-align: center; color: var(--leaf); font-size: 30px }
 .full { width: auto; height: auto; max-width: 100%; max-height: 51dvh; margin: 14px auto; object-fit: contain; mix-blend-mode: multiply; border-radius: 4% / 3% }
 .pager,.tools { gap: 10px; margin-top: 17px }
 .pager button, .tools button { font-size: 15px; color: var(--leaf); min-height: 42px; padding: 6px 10px }
-.pager button:nth-child(2),.tools button { background: #e6ecd9; border-radius: 24px; padding-inline: 17px }
+.pager button:nth-child(2),.tools button { background: var(--soft); border-radius: 24px; padding-inline: 17px }
 .tools { justify-content: center; flex-wrap: wrap }
-#board { display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr); gap: 3px; aspect-ratio: 1; width: min(100%,48dvh); margin: 20px auto; background: #fffcf6 }
+#board { display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr); gap: 3px; aspect-ratio: 1; width: min(100%,48dvh); margin: 20px auto; background: var(--paper) }
 #board button { background-image: url(art/attic.webp); background-size: 450% 300%; background-position: var(--x) var(--y); border-radius: 2px }
-#board button[aria-pressed=true] { outline: 4px solid #377659; outline-offset: -4px; transform: scale(.94) }
+#board button[aria-pressed=true] { outline: 4px solid var(--leaf); outline-offset: -4px; transform: scale(.94) }
 #board.done, #board.peek { gap: 0; background: url(art/attic.webp) center/cover }
 #board:is(.done,.peek) button { background: none }
 #board.peek button { outline: none; transform: none; cursor: default }
@@ -131,7 +253,7 @@ dialog::backdrop { background: #34231888; backdrop-filter: blur(4px) }
 .sample { max-height: 20dvh; max-width: 70%; margin: 15px auto; mix-blend-mode: multiply; transform: rotate(-3deg); border-radius: 14px }
 @media (hover:hover) {
   nav > *:hover,footer a:hover,.reading button:hover b,.reading a:hover b,#about a:hover,.lucky:hover { color: var(--clay) }
-  .primary:hover { background: #284939; transform: translateY(-2px) }
+  .primary:hover { background: var(--hover); transform: translateY(-2px) }
   .lucky:hover svg { transform: rotate(95deg) }
   .sheet:hover { transform: translateY(-7px) rotate(0deg) }
   .play button:hover,.play a:hover,#swatches button:hover,.pager button:hover,.tools button:hover { transform: translateY(-3px) }
@@ -214,7 +336,7 @@ dialog::backdrop { background: #34231888; backdrop-filter: blur(4px) }
 #postcard { margin-bottom: 64px }
 #post-title:focus { outline: none }
 .desk { display: grid; grid-template-columns: minmax(0,1.48fr) minmax(300px,1fr); gap: 5%; align-items: center }
-.print { aspect-ratio: 8/5; transform: rotate(-1.5deg); background: #fffdf5; box-shadow: 0 1px 2px #72492338, 1px 8px 20px #76582d20; transition: transform .25s }
+.print { aspect-ratio: 8/5; transform: rotate(-1.5deg); background: var(--surface); box-shadow: 0 1px 2px #72492338, 1px 8px 20px #76582d20; transition: transform .25s }
 .desk:focus-within .print { aspect-ratio: 8/5; transform: rotate(0) }
 #preview { width: 100%; height: auto; aspect-ratio: 8/5 }
 #preview:not([src]) { display: none }
@@ -224,12 +346,12 @@ dialog::backdrop { background: #34231888; backdrop-filter: blur(4px) }
 #themes,.greeting,.post-actions { display: flex; align-items: center; justify-content: space-between }
 #themes { gap: 6px }
 #themes button { flex: 1; border: 1px solid var(--line); padding: 7px 0; border-radius: 5px; color: var(--muted); font-size: 15px; min-height: 42px }
-#themes [aria-pressed=true] { border-color: var(--leaf); background: #e9eede; color: var(--leaf); font-weight: 600 }
+#themes [aria-pressed=true] { border-color: var(--leaf); background: var(--soft); color: var(--leaf); font-weight: 600 }
 .greeting { margin: 15px 0 5px; min-height: 38px }
 .greeting label { font: bold 19px var(--song) }
 #suggest,#count { font-size: 14px; color: var(--clay); padding: 6px 0 }
-#message { display: block; width: 100%; background: #fffef9; border: 1px solid var(--line); border-radius: 5px; padding: 10px 14px; resize: vertical; min-height: 106px; color: var(--ink); font: 17px/1.7 var(--pen) }
-#message::placeholder { color: #766452; opacity: 1 }
+#message { display: block; width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 10px 14px; resize: vertical; min-height: 106px; color: var(--ink); font: 17px/1.7 var(--pen) }
+#message::placeholder { color: var(--muted); opacity: 1 }
 #message:focus { outline: 2px solid var(--leaf); outline-offset: 1px }
 .post-actions { justify-content: start; gap: 19px; margin-top: 19px }
 #save[aria-disabled=true] { opacity: .6; cursor: wait }
@@ -312,8 +434,8 @@ dialog::backdrop { background: #34231888; backdrop-filter: blur(4px) }
   width: max-content;
   max-width: min(244px, calc(100vw - 32px));
   padding: 6px 13px;
-  background: #fffdf5f5;
-  border: 1px solid #d9c7a8;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 14px 14px 3px 14px;
   box-shadow: 0 4px 14px #4a351e22;
   color: var(--ink);
@@ -335,7 +457,7 @@ dialog::backdrop { background: #34231888; backdrop-filter: blur(4px) }
   bottom: 34px;
   padding: 4px 11px;
   border-radius: 999px;
-  background: #fffaf0eb;
+  background: var(--surface);
   border: 1px solid var(--line);
   color: var(--muted);
   font-size: 12px;
@@ -362,8 +484,8 @@ dialog::backdrop { background: #34231888; backdrop-filter: blur(4px) }
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #fffbf1f5;
-  border: 1px solid #d8c5a5;
+  background: var(--surface);
+  border: 1px solid var(--line);
   box-shadow: 0 3px 10px #4b351e22;
   color: var(--ink);
   opacity: 0;
@@ -407,8 +529,8 @@ dialog::backdrop { background: #34231888; backdrop-filter: blur(4px) }
   transform: translate(-50%, 4px);
   padding: 2px 8px;
   border-radius: 999px;
-  background: #493627eb;
-  color: #fffbf1;
+  background: var(--ink);
+  color: white;
   font: 11px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;
   white-space: nowrap;
   pointer-events: none;
@@ -417,9 +539,9 @@ dialog::backdrop { background: #34231888; backdrop-filter: blur(4px) }
 }
 .companion-bar button:hover,
 .companion-bar button:focus-visible {
-  background: #f5ead6;
+  background: var(--wash);
   color: var(--clay);
-  border-color: #c5986d;
+  border-color: var(--clay);
   z-index: 2;
 }
 .companion.is-halo .companion-bar button:hover {
@@ -433,11 +555,11 @@ dialog::backdrop { background: #34231888; backdrop-filter: blur(4px) }
 .companion-bar button[aria-pressed=true] {
   background: var(--leaf);
   border-color: var(--leaf);
-  color: #fffbed;
+  color: var(--on-leaf);
 }
 .companion-bar button[aria-pressed=true]:hover {
-  background: #284939;
-  color: #fffbed;
+  background: var(--hover);
+  color: var(--on-leaf);
 }
 .companion-bar .companion-hide {
   color: var(--muted);
@@ -448,8 +570,8 @@ dialog::backdrop { background: #34231888; backdrop-filter: blur(4px) }
   gap: 7px;
   padding: 8px 14px 8px 10px;
   border-radius: 999px;
-  background: #fffbf1f2;
-  border: 1px solid #d7c5a6;
+  background: var(--surface);
+  border: 1px solid var(--line);
   box-shadow: 0 4px 14px #49331c24;
   color: var(--leaf);
   font: 600 14px/1.2 var(--song);
@@ -457,7 +579,7 @@ dialog::backdrop { background: #34231888; backdrop-filter: blur(4px) }
   pointer-events: auto;
 }
 .companion-fab:hover {
-  background: #f4ebd8;
+  background: var(--wash);
   color: var(--clay);
   transform: translateY(-2px);
 }

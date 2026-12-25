@@ -9,12 +9,39 @@
   <title>小晴的阁楼 · 手帐、故事和小游戏</title>
   <meta name="description" content="来小晴的阁楼翻一页水彩手帐，读一封蜗牛送来的信，在蜗牛邮局写张明信片，拼好窗前的午后。">
   <link rel="icon" href="art/sun.svg">
-  <link rel="stylesheet" href="style.css?v=q10b">
-  <script src="attic.js?v=hd1" defer></script>
+  <link rel="stylesheet" href="style.css?v=bloom1">
+  <script src="attic.js?v=bloom1" defer></script>
   <script src="postcard.js?v=hd1" defer></script>
   <script src="companion.js?v=q10d" defer></script>
 </head>
 <body id="top">
+  <svg width="0" height="0" aria-hidden="true" class="pigment">
+    <defs>
+      <filter id="wet-edge" filterUnits="userSpaceOnUse" x="-120" y="-120" width="150%" height="150%">
+        <feTurbulence type="fractalNoise" baseFrequency=".007 .009" numOctaves="3" seed="13" result="flow"/>
+        <feDisplacementMap in="SourceGraphic" in2="flow" scale="154" xChannelSelector="R" yChannelSelector="G" result="bloom"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".076" numOctaves="1" seed="5" result="grain"/>
+        <feDisplacementMap in="bloom" in2="grain" scale="19" xChannelSelector="R" yChannelSelector="G"/>
+        <feGaussianBlur stdDeviation=".75" edgeMode="duplicate"/>
+      </filter>
+      <mask id="wash" maskUnits="userSpaceOnUse" x="-120" y="-120" width="150%" height="150%">
+        <circle fill="white" class="center"/>
+        <g fill="white" stroke="white" filter="url(#wet-edge)">
+          <circle stroke-width="80" opacity=".13"/>
+          <circle stroke-width="44" opacity=".29"/>
+          <circle stroke-width="16" opacity=".54"/>
+          <circle/>
+        </g>
+      </mask>
+      <mask id="rim" maskUnits="userSpaceOnUse" x="-120" y="-120" width="150%" height="150%">
+        <rect x="-120" y="-120" width="150%" height="150%" fill="white"/>
+        <g filter="url(#wet-edge)">
+          <circle stroke="black" stroke-width="67" opacity=".19"/>
+          <circle stroke="black" stroke-width="43" opacity=".39"/>
+        </g>
+      </mask>
+    </defs>
+  </svg>
   <header class="wrap">
     <a href="#top" class="mark"><img src="art/sun.svg" width="43" height="43" alt="">小晴的阁楼</a>
     <nav aria-label="阁楼导航">
@@ -25,6 +52,10 @@
       <button data-open="lab">实验室</button>
       <a href="#about">关于小晴</a>
     </nav>
+    <div class="palettes" role="group" aria-label="阁楼配色">
+      <button data-palette="attic" aria-pressed="true"><span aria-hidden="true"><i></i><i></i><i></i></span>暖纸阁楼</button>
+      <button data-palette="blue" aria-pressed="false"><span aria-hidden="true"><i></i><i></i><i></i></span>晴蓝水彩</button>
+    </div>
   </header>
   <main class="wrap">
     <section class="hero">
