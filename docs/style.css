@@ -250,3 +250,196 @@ dialog::backdrop { background: #34231888; backdrop-filter: blur(4px) }
   html { scroll-behavior: auto }
   * { transition: none !important }
 }
+
+.companion[hidden],
+.companion-stage[hidden],
+.companion-bubble[hidden],
+.companion-status[hidden] {
+  display: none;
+}
+.companion {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+  user-select: none;
+}
+.companion.is-collapsed .companion-stage {
+  display: none;
+}
+.companion-stage {
+  position: relative;
+  width: 214px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.companion-stage::before {
+  content: "";
+  position: absolute;
+  inset: 22px 12px 38px;
+  border-radius: 50% 50% 44% 44%;
+  background: radial-gradient(ellipse at 50% 62%, #ffe7b854 0%, #fffbf120 55%, transparent 74%);
+  pointer-events: none;
+  transition: transform .25s, opacity .25s;
+}
+.companion-stage:hover::before {
+  transform: scale(1.04);
+}
+.companion-canvas {
+  position: relative;
+  width: 214px;
+  height: 266px;
+  display: block;
+  touch-action: none;
+  pointer-events: auto;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 12px #583b1c1f);
+}
+.companion-canvas:active {
+  cursor: grabbing;
+}
+.companion-bubble {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  right: 4px;
+  width: max-content;
+  max-width: min(244px, calc(100vw - 32px));
+  padding: 6px 13px;
+  background: #fffdf5f5;
+  border: 1px solid #d9c7a8;
+  border-radius: 14px 14px 3px 14px;
+  box-shadow: 0 4px 14px #4a351e22;
+  color: var(--ink);
+  font: 600 15px/1.5 var(--pen);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .22s ease, transform .22s ease;
+}
+.companion-bubble.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.companion-status {
+  position: absolute;
+  bottom: 52px;
+  right: 26px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #fffaf0eb;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  pointer-events: none;
+}
+.companion-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 2px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 3px 5px;
+  margin-top: 2px;
+  border-radius: 999px;
+  background: #fffbf1f0;
+  border: 1px solid #d9c9ad;
+  box-shadow: 0 3px 10px #4b351e1c;
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+  opacity: .5;
+  transform: translateY(2px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+.companion-stage:hover .companion-bar,
+.companion-stage:focus-within .companion-bar,
+.companion:not(.is-ready) .companion-bar {
+  opacity: 1;
+  transform: translateY(0);
+}
+.companion-bar button {
+  min-height: 26px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  flex: none;
+  color: var(--ink);
+  letter-spacing: .02em;
+}
+.companion-bar button:hover {
+  background: #f1e6d0;
+  color: var(--clay);
+}
+.companion-bar button[aria-pressed=true] {
+  background: var(--leaf);
+  color: #fffbed;
+}
+.companion-bar .companion-hide {
+  padding: 2px 8px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.companion-fab {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 999px;
+  background: #fffbf1f2;
+  border: 1px solid #d7c5a6;
+  box-shadow: 0 4px 14px #49331c24;
+  color: var(--leaf);
+  font: 600 14px/1.2 var(--song);
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.companion-fab:hover {
+  background: #f4ebd8;
+  color: var(--clay);
+  transform: translateY(-2px);
+}
+.companion.is-collapsed .companion-fab {
+  display: inline-flex;
+}
+@media (hover: none) {
+  .companion-bar {
+    opacity: .95;
+    transform: none;
+  }
+}
+@media (max-width: 760px) {
+  .companion {
+    right: 10px;
+    bottom: 10px;
+  }
+  .companion-stage {
+    width: 170px;
+  }
+  .companion-canvas {
+    width: 170px;
+    height: 212px;
+  }
+  .companion-bubble {
+    max-width: min(210px, calc(100vw - 24px));
+    font-size: 14px;
+    padding: 5px 11px;
+  }
+  .companion-bar {
+    gap: 2px;
+    padding: 2px 4px;
+  }
+  .companion-bar button {
+    font-size: 11px;
+    padding: 2px 7px;
+    min-height: 25px;
+  }
+}

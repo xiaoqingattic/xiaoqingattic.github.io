@@ -3,12 +3,18 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const live = process.argv.includes('--live');
-const git = (...args) => execFileSync('git', args, { maxBuffer: 4 * 1024 * 1024 });
+const git = (...args) => execFileSync('git', args, { maxBuffer: 16 * 1024 * 1024 });
 const files = [
   '.gitignore', 'README.md', 'check.mjs', 'docs/.nojekyll',
-  'docs/attic.js', 'docs/postcard.js', 'docs/index.html', 'docs/style.css', 'docs/art/sun.svg',
+  'docs/attic.js', 'docs/companion.js', 'docs/postcard.js', 'docs/index.html', 'docs/style.css', 'docs/art/sun.svg',
   'docs/discover/badge.html', 'docs/discover/day1-notes.webp',
   'docs/discover/index.html', 'docs/discover/marble.html', 'docs/discover/puppy-badge.webp',
+  'docs/live2d/core.js', 'docs/live2d/framework.js',
+  'docs/live2d/model/Qing.2048/texture_00.png',
+  'docs/live2d/model/Qing.cdi3.json', 'docs/live2d/model/Qing.moc3',
+  'docs/live2d/model/Qing.model3.json', 'docs/live2d/model/Qing.physics3.json',
+  ...['Cool', 'Daily', 'Focus', 'Joy', 'Shy', 'Smile', 'Surprise', 'Wink'].map(id => 'docs/live2d/model/expressions/' + id + '.exp3.json'),
+  ...['Hello', 'Idle', 'Laugh', 'Look', 'Vowels', 'Wave', 'Wink'].map(id => 'docs/live2d/model/motions/' + id + '.motion3.json'),
   ...['ants', 'attic', 'attic-first-day', 'bookbinder', 'cloud-laundry',
       'eight-looks', 'lotus', 'mushroom', 'orange', 'snow-ears', 'sun-patch'].map(id => 'docs/art/' + id + '.webp')
 ].sort();
@@ -20,6 +26,7 @@ const destinations = new Set([
   'https://afdian.com/a/xiaoqingattic',
   'https://afdian.com/p/4bfb7e2ef9e711f185e3525400c8052f',
   'https://afdian.com/p/a7211222fc7c11f1a69b525400c8052f',
+  'https://www.live2d.com/eula/live2d-proprietary-software-license-agreement_en.html',
   'http://127.0.0.1:8080/',
 ]);
 const sensitive = /\/Users\/|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b1[3-9]\d{9}\b|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[\w]{30,}|-----BEGIN [\w ]*PRIVATE KEY-----/i;
@@ -36,6 +43,17 @@ for (const file of files) {
       i += 8 + size + (size & 1);
       assert.ok(i <= bytes.length, 'Invalid WebP chunk in ' + file);
     }
+  } else if (file.endsWith('.png')) {
+    assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'Check PNG header in ' + file);
+    for (let i = 8; i < bytes.length;) {
+      const size = bytes.readUInt32BE(i);
+      const chunk = bytes.toString('ascii', i + 4, i + 8);
+      assert.ok(['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS', 'gAMA', 'cHRM', 'sRGB', 'iCCP'].includes(chunk), 'Check metadata in ' + file);
+      i += 12 + size;
+      assert.ok(i <= bytes.length, 'Invalid PNG chunk in ' + file);
+    }
+  } else if (file.endsWith('.moc3')) {
+    assert.equal(bytes.toString('ascii', 0, 4), 'MOC3', 'Check MOC3 header in ' + file);
   } else if (file !== 'check.mjs') {
     const body = bytes.toString();
     assert.ok(!sensitive.test(body), 'Review text in ' + file);

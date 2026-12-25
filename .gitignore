@@ -7,6 +7,7 @@ node_modules/
 *.pem
 *.key
 *.png
+!docs/live2d/model/Qing.2048/texture_00.png
 *.jpg
 *.jpeg
 *.zip
