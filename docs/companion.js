@@ -158,9 +158,9 @@
   };
 
   async function openModel(base, targetCanvas) {
-    const { FileReferences: r } = await json(base + 'Qing.model3.json?v=q10c');
+    const { FileReferences: r } = await json(base + 'Qing.model3.json?v=q10d');
     const [mocBytes, meta, images] = await Promise.all([
-      get(base + r.Moc + '?v=q10c').then(x => x.arrayBuffer()),
+      get(base + r.Moc + '?v=q10d').then(x => x.arrayBuffer()),
       json(base + r.DisplayInfo),
       Promise.all(r.Textures.map(async path => {
         const img = new Image();
