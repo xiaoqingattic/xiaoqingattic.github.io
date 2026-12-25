@@ -4,47 +4,47 @@ const sheets = [
   {
     id: 'bookbinder', title: '冬日装帧修书人', alt: '冬日装帧修书人三页手帐预览：人物与工具、雪窗旧书猫、书脊红线边框',
     caption: '红线穿书脊，睡猫当压书机。把一页冬日阅读留在纸边。',
-    colors: [['孔雀绿', '#285B56'], ['书脊红', '#B84A39'], ['旧黄铜', '#C89B54'], ['纸页米', '#F4EAD6'], ['墨棕', '#4A362C']]
+    colors: XiaoqingJournal['bookbinder']
   },
   {
     id: 'cloud-laundry', title: '今天是袜子在下雨', alt: '云朵晒衣绳与雨天小袜子三页手帐预览',
     caption: '云朵晒衣绳上晾着一整排小袜子，雨天也要把心情晒干。',
-    colors: [['晴空蓝', '#7EA9C4'], ['云朵白', '#F7F3EA'], ['毛线橙', '#D97C4A'], ['雨靴黄', '#E8BD5B'], ['深灰蓝', '#4B5B6B']]
+    colors: XiaoqingJournal['cloud-laundry']
   },
   {
     id: 'sun-patch', title: '窗边一块晒太阳', alt: '午后窗边晒太阳三页手帐预览',
     caption: '午后斜进来的一小块光，刚好够泡一杯茶、贴三张便签。',
-    colors: [['暖日黄', '#EFC26B'], ['藤椅棕', '#A9784F'], ['奶杏', '#F6E5CA'], ['盆栽绿', '#6E8E68'], ['红茶', '#8F4832']]
+    colors: XiaoqingJournal['sun-patch']
   },
   {
     id: 'snow-ears', title: '雪兔的耳朵', alt: '雪兔的耳朵冬日三页手帐预览',
     caption: '下雪天的耳朵尖有点凉，给周记本加一圈软乎乎的冬日边框。',
-    colors: [['雪绒白', '#F4F1EA'], ['围巾红', '#C45447'], ['松果棕', '#8C6245'], ['冰蓝', '#98B4C4'], ['松叶绿', '#526D58']]
+    colors: XiaoqingJournal['snow-ears']
   },
   {
     id: 'attic-first-day', title: '搬进阁楼的第一天', alt: '搬进阁楼的第一天三页手帐预览',
     caption: '纸箱、小狗和刚挂上的小灯，阁楼从这一页开始亮起来。',
-    colors: [['木阁楼', '#C78E59'], ['纸箱褐', '#B48252'], ['暖灯光', '#F3CE7A'], ['窗台绿', '#789472'], ['深褐', '#543C2E']]
+    colors: XiaoqingJournal['attic-first-day']
   },
   {
     id: 'orange', title: '分你一半橘子', alt: '两个女孩分享橘子，橘猫睡在绿格子垫上',
     caption: '沿着橘子皮剪一圈，给今天的日期镶一朵小花。',
-    colors: [['橘皮', '#EB943A'], ['柑肉', '#F8BC65'], ['奶糖', '#F7DDC4'], ['毛衣', '#8DAB9A'], ['叶尖', '#506D5B']]
+    colors: XiaoqingJournal['orange']
   },
   {
     id: 'mushroom', title: '雨后蘑菇邮局', alt: '戴叶子帽的蚂蚁在蘑菇屋里寄信，蜗牛背着邮包',
     caption: '把蜗牛贴在页脚吧。等你写到下一页，它就送到啦。',
-    colors: [['邮筒', '#B33828'], ['红靴', '#DC6041'], ['信纸', '#F4DEAE'], ['苔藓', '#97A358'], ['松针', '#4F5D34']]
+    colors: XiaoqingJournal['mushroom']
   },
   {
     id: 'lotus', title: '留一点夏天给荷花', alt: '几朵粉荷、莲蓬、蜻蜓和青花瓷缸',
     caption: '给蜻蜓留一段空白，算作一小块水面。',
-    colors: [['花尖', '#CD6579'], ['薄粉', '#F2B1BC'], ['莲心', '#E6CD77'], ['荷叶', '#89A274'], ['青花', '#455B71']]
+    colors: XiaoqingJournal['lotus']
   },
   {
     id: 'ants', title: '小蚂蚁搬家', alt: '乌云下，小蚂蚁们扛着坚果、树叶和饼干搬家',
     caption: '顺着横线排好队。搬家的头等大事，是别把饼干落下。',
-    colors: [['乌云', '#697282'], ['小旗', '#BF533D'], ['饼干', '#DFAD65'], ['草芽', '#92A661'], ['墨点', '#383636']]
+    colors: XiaoqingJournal['ants']
   }
 ];
 const $ = selector => document.querySelector(selector);
@@ -54,59 +54,12 @@ let current = 0;
 let paging = null;
 let lastTrigger;
 
-const root = document.documentElement;
-const paletteButtons = document.querySelectorAll('[data-palette]');
-const paletteKey = 'attic.palette';
-let activePalette = 'attic';
-let paletteTransition;
-
-function applyPalette(id) {
-  const sheet = sheets.find(item => item.id === id);
-  activePalette = sheet ? id : id === 'blue' ? 'blue' : 'attic';
-  root.dataset.palette = activePalette;
-  paletteButtons.forEach(button => {
-    button.setAttribute('aria-pressed', button.dataset.palette === activePalette);
-  });
-  sheet?.colors.forEach(([, hex], index) => root.style.setProperty('--paint' + index, hex));
-  $('meta[name="theme-color"]').content = getComputedStyle(document.body).backgroundColor;
-}
-
-let savedPalette;
-try { savedPalette = localStorage.getItem(paletteKey); } catch { /* 本地存储不可用 */ }
-applyPalette(savedPalette);
-
-function changePalette(event, id) {
-  paletteTransition?.skipTransition();
-  paletteTransition = null;
-  if (id === activePalette) return;
-  const rect = event.currentTarget.getBoundingClientRect();
-  const x = event.detail ? event.clientX : rect.left + rect.width / 2;
-  const y = event.detail ? event.clientY : rect.top + rect.height / 2;
-  const update = () => {
+const theme = XiaoqingTheme.mount({
+  key: 'attic.palette',
+  sheets,
+  beforeChange() {
     if (viewer.open) viewer.close();
-    applyPalette(id);
-    try { localStorage.setItem(paletteKey, id); } catch { /* 临时浏览也可以换色 */ }
-  };
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    update();
-    return;
   }
-  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  root.style.setProperty('--x', x + 'px');
-  root.style.setProperty('--y', y + 'px');
-  root.style.setProperty('--radius', Math.ceil(radius) + 'px');
-  // 快速连点时，被跳过的动画也会执行回调，只应用最后一次选择。
-  const transition = document.startViewTransition(() => {
-    if (paletteTransition === transition) update();
-  });
-  paletteTransition = transition;
-  transition.finished.finally(() => {
-    if (paletteTransition === transition) paletteTransition = null;
-  });
-}
-
-paletteButtons.forEach(button => {
-  button.onclick = event => changePalette(event, button.dataset.palette);
 });
 
 function openPaper(place, title, body, page = null) {
@@ -179,9 +132,9 @@ function lab(step = 0) {
     '<button id="apply-palette" class="primary"></button>' +
     '<div class="pager"><button id="prev">← 上一组</button><button id="original">看手帐</button><button id="next">下一组 →</button></div>', lab);
   const apply = $('#apply-palette');
-  apply.disabled = activePalette === sheet.id;
+  apply.disabled = theme.active === sheet.id;
   apply.textContent = apply.disabled ? '阁楼正在用这组颜色' : '给阁楼换上这组颜色';
-  apply.onclick = event => changePalette(event, sheet.id);
+  apply.onclick = event => theme.change(event, sheet.id);
   const hint = $('#hint');
   for (const [name, hex] of sheet.colors) {
     const button = document.createElement('button');

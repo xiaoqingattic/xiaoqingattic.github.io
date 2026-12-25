@@ -1,0 +1,92 @@
+:root {
+  --ink: #493627;
+  --muted: #766452;
+  --leaf: #365b4b;
+  --clay: #a45530;
+  --line: #dacbb6;
+  --paper: #fffbf1;
+  --copy: #665340;
+  --hover: #284939;
+  --on-leaf: #fffbed;
+  --wash: #f3ecdc;
+  --soft: #e9eede;
+  --peach: #f9ead8;
+  --surface: #fffefa;
+  --brush: #f3bf62;
+  --stroke: #d98b41;
+  --song: "Songti SC","STSong","Noto Serif CJK SC",SimSun,serif;
+  --pen: "Kaiti SC","STKaiti","KaiTi",var(--song);
+}
+:root[data-palette="blue"] {
+  --paper: #f8faff;
+  --ink: #141b27;
+  --copy: #394962;
+  --muted: #516072;
+  --leaf: #3f5ddd;
+  --clay: #4056aa;
+  --line: #c7d1ef;
+  --wash: #e3e7ff;
+  --soft: #e1eaff;
+  --peach: #ede7ff;
+  --brush: #a1caff;
+  --stroke: #4f6df5;
+}
+:root[data-palette]:not([data-palette="attic"]) {
+  --on-leaf: white;
+  --hover: color-mix(in srgb, var(--leaf) 80%, var(--ink));
+  --surface: white;
+}
+:root[data-palette="blue"] body {
+  background-image: radial-gradient(ellipse at 90% 0%, #dedfff99, transparent 49%),
+    radial-gradient(ellipse at 0 80%, #c5e3ff99, transparent 54%), linear-gradient(135deg,#f8faff,#eef2ff 65%,#e3e7ff);
+  background-size: cover;
+  background-attachment: fixed;
+}
+body { color: var(--ink); background-color: var(--paper) }
+button[data-palette="attic"] { --chip1: #365b4b; --chip2: #efbb64; --chip3: #be6944 }
+button[data-palette="blue"] { --chip1: #4f6df5; --chip2: #a1caff; --chip3: #c7b7f7 }
+
+/* 手帐里的五种颜料分别给纸、墨、按钮和两处浅彩上色。 */
+:root[data-palette]:not([data-palette="attic"],[data-palette="blue"]) {
+  --paper: color-mix(in srgb, var(--paint0) 10%, white);
+  --ink: color-mix(in srgb, var(--paint4) 65%, #11131c);
+  --copy: color-mix(in srgb, var(--paint4) 85%, #11131c);
+  --muted: var(--copy);
+  --leaf: color-mix(in srgb, var(--paint0) 35%, var(--ink));
+  --clay: color-mix(in srgb, var(--paint1) 34%, var(--ink));
+  --line: color-mix(in srgb, var(--paint4) 25%, var(--paper));
+  --wash: color-mix(in srgb, var(--paint2) 25%, white);
+  --soft: color-mix(in srgb, var(--paint3) 24%, var(--paper));
+  --peach: color-mix(in srgb, var(--paint1) 13%, var(--paper));
+  --brush: var(--paint2);
+  --stroke: var(--paint1);
+}
+:root[data-palette="snow-ears"] { --leaf: var(--paint4) }
+:root[data-palette="cloud-laundry"] { --clay: var(--paint4) }
+
+::view-transition-old(root), ::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.pigment { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none }
+::view-transition-group(root) { background: color-mix(in srgb, var(--stroke) 52%, var(--paper)) }
+:root:active-view-transition::view-transition-old(root) { mask: url(#rim) }
+:root:active-view-transition::view-transition-new(root) {
+  animation: paint 1.08s cubic-bezier(.23,.12,.35,1) both;
+  mask: url(#wash);
+}
+.pigment circle { cx: var(--x); cy: var(--y) }
+/* 实心内圈补齐滤镜在视口边缘采样时留下的缝隙。 */
+.pigment .center { --inset: 85px }
+:root:active-view-transition .pigment circle {
+  animation: bloom 1.08s cubic-bezier(.23,.12,.35,1) both;
+}
+@keyframes bloom {
+  from { r: 0px }
+  to { r: calc(var(--radius) + 105px - var(--inset, 0px)) }
+}
+@keyframes paint {
+  from { opacity: .4 }
+  9%, to { opacity: 1 }
+}
+:root:active-view-transition * { transition: none !important }

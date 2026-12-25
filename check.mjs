@@ -6,6 +6,7 @@ const live = process.argv.includes('--live');
 const git = (...args) => execFileSync('git', args, { maxBuffer: 16 * 1024 * 1024 });
 const files = [
   '.gitignore', 'README.md', 'check.mjs', 'docs/.nojekyll',
+  'docs/journal.js', 'docs/theme.css', 'docs/theme.js', 'docs/art/ui-icons.svg',
   'docs/attic.js', 'docs/companion.js', 'docs/postcard.js', 'docs/index.html', 'docs/style.css', 'docs/art/sun.svg',
   'docs/discover/badge.html', 'docs/discover/day1-notes.webp',
   'docs/discover/index.html', 'docs/discover/marble.html', 'docs/discover/puppy-badge.webp',

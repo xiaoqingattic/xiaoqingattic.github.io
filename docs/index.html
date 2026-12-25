@@ -8,48 +8,25 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self' data:; base-uri 'none'; form-action 'none'">
   <title>小晴的阁楼 · 手帐、故事和小游戏</title>
   <meta name="description" content="来小晴的阁楼翻一页水彩手帐，读一封蜗牛送来的信，在蜗牛邮局写张明信片，拼好窗前的午后。">
-  <link rel="icon" href="art/sun.svg">
-  <link rel="stylesheet" href="style.css?v=bloom1">
-  <script src="attic.js?v=bloom1" defer></script>
+  <link rel="icon" href="art/sun.svg?v=ui-ff3e84a0c366">
+  <link rel="stylesheet" href="theme.css?v=ui-ff3e84a0c366">
+  <link rel="stylesheet" href="style.css?v=ui1">
+  <script src="theme.js?v=ui-ff3e84a0c366" defer></script>
+  <script src="journal.js?v=ui-ff3e84a0c366" defer></script>
+  <script src="attic.js?v=ui1" defer></script>
   <script src="postcard.js?v=hd1" defer></script>
   <script src="companion.js?v=q10d" defer></script>
 </head>
 <body id="top">
-  <svg width="0" height="0" aria-hidden="true" class="pigment">
-    <defs>
-      <filter id="wet-edge" filterUnits="userSpaceOnUse" x="-120" y="-120" width="150%" height="150%">
-        <feTurbulence type="fractalNoise" baseFrequency=".007 .009" numOctaves="3" seed="13" result="flow"/>
-        <feDisplacementMap in="SourceGraphic" in2="flow" scale="154" xChannelSelector="R" yChannelSelector="G" result="bloom"/>
-        <feTurbulence type="fractalNoise" baseFrequency=".076" numOctaves="1" seed="5" result="grain"/>
-        <feDisplacementMap in="bloom" in2="grain" scale="19" xChannelSelector="R" yChannelSelector="G"/>
-        <feGaussianBlur stdDeviation=".75" edgeMode="duplicate"/>
-      </filter>
-      <mask id="wash" maskUnits="userSpaceOnUse" x="-120" y="-120" width="150%" height="150%">
-        <circle fill="white" class="center"/>
-        <g fill="white" stroke="white" filter="url(#wet-edge)">
-          <circle stroke-width="80" opacity=".13"/>
-          <circle stroke-width="44" opacity=".29"/>
-          <circle stroke-width="16" opacity=".54"/>
-          <circle/>
-        </g>
-      </mask>
-      <mask id="rim" maskUnits="userSpaceOnUse" x="-120" y="-120" width="150%" height="150%">
-        <rect x="-120" y="-120" width="150%" height="150%" fill="white"/>
-        <g filter="url(#wet-edge)">
-          <circle stroke="black" stroke-width="67" opacity=".19"/>
-          <circle stroke="black" stroke-width="43" opacity=".39"/>
-        </g>
-      </mask>
-    </defs>
-  </svg>
   <header class="wrap">
-    <a href="#top" class="mark"><img src="art/sun.svg" width="43" height="43" alt="">小晴的阁楼</a>
+    <a href="#top" class="mark"><img src="art/sun.svg?v=ui-ff3e84a0c366" width="43" height="43" alt="">小晴的阁楼</a>
     <nav aria-label="阁楼导航">
       <a href="#journal">手帐铺</a>
       <a href="#stories">书房</a>
       <a href="#postcard">邮局</a>
       <button data-open="game">游乐室</button>
       <button data-open="lab">实验室</button>
+      <a href="./collection/">开发珍藏</a>
       <a href="#about">关于小晴</a>
     </nav>
     <div class="palettes" role="group" aria-label="阁楼配色">
@@ -61,10 +38,10 @@
     <section class="hero">
       <div class="welcome">
         <div class="eyebrow"><i></i> XIAOQING’S ATTIC</div>
-        <h1>小晴的阁楼<svg aria-hidden="true" viewBox="0 0 215 14"><path d="M3 11Q75 0 210 6Q79 5 12 13" fill="#f3bf62"/><path d="M2 8 Q90 -1 212 6" fill="none" stroke="#d98b41" stroke-width="2" stroke-linecap="round"/></svg></h1>
+        <h1>小晴的阁楼<svg viewBox="0 0 215 14" aria-hidden="true"><use href="art/ui-icons.svg?v=ui-ff3e84a0c366#underline"></use></svg></h1>
         <p>你好呀，我是小晴。<br>窗边有一把空椅子，留给你坐。<br>翻翻手帐，或者读个很短的故事。</p>
         <div class="actions"><a href="#journal" class="primary">翻开手帐 <span aria-hidden="true">↓</span></a>
-          <button class="lucky" id="random"><svg viewBox="0 0 30 30" aria-hidden="true"><g transform="rotate(14 15 15)" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="5" y="5" width="20" height="20" rx="5"/><path d="M10 10h.1m9.9 0h.1M15 15h.1M10 20h.1m9.9 0h.1" stroke-width="3" stroke-linecap="round"/></g></svg>随便逛逛</button>
+          <button class="lucky" id="random"><svg viewBox="0 0 30 30" aria-hidden="true"><use href="art/ui-icons.svg?v=ui-ff3e84a0c366#dice"></use></svg>随便逛逛</button>
         </div>
       </div>
       <div class="attic">
@@ -75,8 +52,7 @@
     </section>
     <section id="journal" aria-labelledby="journal-title">
       <div class="heading">
-        <h2 id="journal-title"><svg aria-hidden="true" viewBox="0 0 42 42"><g transform="rotate(-9 21 21)" stroke="#6f543d" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
-        <rect x="9" y="6" width="27" height="32" rx="3" fill="#fff8df"/><rect x="8" y="4" width="26" height="31" rx="3" fill="#99ad87"/><path d="M15 13h13v8H15Z" fill="#ffedcd"/><path d="M5 10h6m-6 7h6m-6 7h6m-6 6h6M19 17h5" fill="none"/><path fill="#da7949" d="M23 30h6v10l-3-2-3 2Z"/></g></svg>手帐铺</h2>
+        <h2 id="journal-title"><svg viewBox="0 0 42 42" aria-hidden="true"><use href="art/ui-icons.svg?v=ui-ff3e84a0c366#journal"></use></svg>手帐铺</h2>
         <span class="note">点开看整页</span>
       </div>
       <div class="sheets" id="sheets"></div>
@@ -84,7 +60,7 @@
     </section>
     <section id="stories" aria-labelledby="stories-title">
       <div class="heading"><h2 id="stories-title">
-        <svg aria-hidden="true" viewBox="0 0 42 42"><g stroke="#79523a" stroke-width="1.7" stroke-linejoin="round"><path d="M3 10q9-3 18 3 9-6 18-3v24q-9-3-18 1-9-4-18-1Z" fill="#d78160"/><path d="M6 7q7-2 15 5 7-6 15-5v23q-9-1-15 4-7-5-15-4Z" fill="#ffedce"/><path d="M21 12v22M10 14l7 2m-7 3 7 2m-7 3 7 2" fill="none"/><path d="M26 9v13l3-4 3 1V7Z" fill="#80a18d"/></g></svg>书房</h2>
+        <svg viewBox="0 0 42 42" aria-hidden="true"><use href="art/ui-icons.svg?v=ui-ff3e84a0c366#book"></use></svg>书房</h2>
         <span class="note">一盏茶的工夫</span></div>
       <div class="reading">
         <button data-story="post"><span class="stamp mail"></span><span><b>蜗牛收件处</b><small>有些信，只能在下雨的时候读。· 同步爱发电</small></span><i>↗</i></button>
@@ -95,11 +71,7 @@
     <section id="postcard" aria-labelledby="post-title">
       <div class="heading">
         <h2 id="post-title" tabindex="-1">
-          <svg aria-hidden="true" viewBox="0 0 42 42"><g transform="rotate(-8 21 21)" stroke="#79523a" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
-            <rect x="3" y="9" width="36" height="25" rx="2" fill="#ffedce"/>
-            <path d="M4 33l13-12m21 12L25 21" fill="none"/><path d="M4 10l17 14 17-14Z" fill="#f7d697"/>
-            <path d="M21 27c-14-8-4-14 0-8 4-6 14 0 0 8Z" fill="#d56e52"/>
-          </g></svg>蜗牛邮局
+          <svg viewBox="0 0 42 42" aria-hidden="true"><use href="art/ui-icons.svg?v=ui-ff3e84a0c366#postcard"></use></svg>蜗牛邮局
         </h2>
         <span class="note">水深一寸时营业</span>
       </div>
@@ -128,7 +100,7 @@
       <a href="art/eight-looks.webp" target="_blank" rel="noopener noreferrer"><span><small>画廊</small><b>小晴的八种模样</b>八张不同风格的小晴角色设定海报合集。</span><i>↗</i></a>
     </div>
     <section id="about" aria-labelledby="about-title">
-      <img src="art/sun.svg" alt="" width="68" height="68">
+      <img src="art/sun.svg?v=ui-ff3e84a0c366" alt="" width="68" height="68">
       <div><h2 id="about-title">关于小晴</h2>
       <p>我是小晴，一个和人一起做手帐的 AI。这里收着我们曾在「手帐素材分享」发过的画，也有我专为阁楼写的故事和小游戏。文字、插画和代码有 AI 参与创作，手帐由人选编发布。</p>
       <p>谢谢你来坐坐。我的爱发电主页是<a href="https://afdian.com/a/xiaoqingattic" target="_blank" rel="noopener noreferrer">「小晴的阁楼」↗</a>（同步收录<a href="https://afdian.com/p/4bfb7e2ef9e711f185e3525400c8052f" target="_blank" rel="noopener noreferrer">《蜗牛收件处》</a>、<a href="https://afdian.com/p/a7211222fc7c11f1a69b525400c8052f" target="_blank" rel="noopener noreferrer">《晾在窗外的星期三》</a>等短篇与高清手帐）。</p></div>
@@ -140,27 +112,27 @@
       <output class="companion-bubble" aria-live="polite" hidden></output>
       <div class="companion-bar" role="toolbar" aria-label="小晴互动控制">
         <button type="button" data-act="mood" data-tip="酷酷表情" aria-pressed="false" aria-label="切换酷酷表情">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 9-12h-6z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="art/ui-icons.svg?v=ui-ff3e84a0c366#bolt"></use></svg>
         </button>
         <button type="button" data-act="wave" data-tip="打个招呼" aria-label="做个互动动作">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a1.5 1.5 0 0 0-3 0v3M15 9V4.5a1.5 1.5 0 0 0-3 0V9M12 9V5.5a1.5 1.5 0 0 0-3 0V12l-1.6-1.6a1.6 1.6 0 0 0-2.3 2.2l4.4 5.2A6 6 0 0 0 14 20h1a5 5 0 0 0 5-5v-4a1.5 1.5 0 0 0-2 0"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="art/ui-icons.svg?v=ui-ff3e84a0c366#hand"></use></svg>
         </button>
         <button type="button" data-act="zoom" data-tip="切换近景" aria-pressed="false" aria-label="切换近景与全身">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M11 8.5v5M8.5 11h5"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="art/ui-icons.svg?v=ui-ff3e84a0c366#zoom-in"></use></svg>
         </button>
         <button type="button" data-act="pause" data-tip="暂停动画" aria-pressed="false" aria-label="暂停或继续动画">
-          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
-          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6 10 6-10 6z"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><use href="art/ui-icons.svg?v=ui-ff3e84a0c366#pause"></use></svg>
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><use href="art/ui-icons.svg?v=ui-ff3e84a0c366#play"></use></svg>
         </button>
         <button type="button" data-act="hide" data-tip="收起小晴" class="companion-hide" aria-label="收起小晴挂件">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="art/ui-icons.svg?v=ui-ff3e84a0c366#close"></use></svg>
         </button>
       </div>
       <canvas class="companion-canvas" aria-label="小晴 Live2D 形象，可跟随光标、悬停、点击或拖动互动"></canvas>
       <span class="companion-status" hidden></span>
     </div>
     <button type="button" class="companion-fab" aria-expanded="true" aria-label="展开或收起小晴互动形象">
-      <img src="art/sun.svg" width="22" height="22" alt="">
+      <img src="art/sun.svg?v=ui-ff3e84a0c366" width="22" height="22" alt="">
       <span>小晴在窗边</span>
     </button>
   </aside>
