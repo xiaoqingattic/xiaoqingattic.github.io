@@ -19,6 +19,7 @@
   const zoomBtn = root.querySelector('[data-act="zoom"]');
   const pauseBtn = root.querySelector('[data-act="pause"]');
   const stageEl = root.querySelector('.companion-stage');
+  const barEl = root.querySelector('.companion-bar');
   const statusEl = root.querySelector('.companion-status');
   const dialogEl = document.getElementById('viewer');
 
@@ -28,6 +29,7 @@
   let failed = false;
   let raf = 0;
   let bubbleTimer = 0;
+  let haloTimer = 0;
   let lastHoverSay = 0;
 
   let rig = null;
@@ -307,8 +309,8 @@
     coolMode = cool;
     targetCool = cool ? 1 : 0;
     moodBtn.setAttribute('aria-pressed', String(cool));
-    moodBtn.textContent = cool ? '日常' : '酷酷';
-    moodBtn.title = cool ? '切回日常表情' : '切换酷酷表情';
+    moodBtn.dataset.tip = cool ? '切回日常' : '酷酷表情';
+    moodBtn.setAttribute('aria-label', cool ? '切回日常表情' : '切换酷酷表情');
     if (announce) {
       say(cool ? '酷酷模式上线，小虎牙藏不住啦。' : '换回日常表情啦～');
     }
@@ -318,15 +320,31 @@
   function setPaused(on) {
     paused = on;
     pauseBtn.setAttribute('aria-pressed', String(on));
-    pauseBtn.textContent = on ? '继续' : '暂停';
+    pauseBtn.dataset.tip = on ? '继续动画' : '暂停动画';
+    pauseBtn.setAttribute('aria-label', on ? '继续动画' : '暂停动画');
     if (!on) ensureLoop();
   }
 
   function setZoom(isNear) {
     near = isNear;
     zoomBtn.setAttribute('aria-pressed', String(isNear));
-    zoomBtn.textContent = isNear ? '全身' : '近景';
+    zoomBtn.dataset.tip = isNear ? '切换全身' : '切换近景';
+    zoomBtn.setAttribute('aria-label', isNear ? '切换全身视角' : '切换近景视角');
     if (paused) renderSingleFrame();
+  }
+
+  function showHalo() {
+    clearTimeout(haloTimer);
+    if (open) root.classList.add('is-halo');
+  }
+
+  function hideHaloSoon(delay = 320) {
+    clearTimeout(haloTimer);
+    haloTimer = setTimeout(() => {
+      if (!hovering && !barEl.querySelector(':hover') && !stageEl.matches(':focus-within')) {
+        root.classList.remove('is-halo');
+      }
+    }, delay);
   }
 
   function selectMotion(id, hold = 0) {
@@ -521,6 +539,8 @@
       }
     } else {
       stopLoop();
+      clearTimeout(haloTimer);
+      root.classList.remove('is-halo');
       hovering = false;
       hoverHead = false;
       dragging = false;
@@ -577,8 +597,10 @@
   });
 
   canvas.addEventListener('pointerenter', e => {
-    if (e.pointerType !== 'mouse' || !loaded) return;
+    if (e.pointerType !== 'mouse') return;
     hovering = true;
+    showHalo();
+    if (!loaded) return;
     ensureLoop();
     const now = performance.now();
     if (now - lastHoverSay > 7500 && key === 'Idle') {
@@ -590,7 +612,15 @@
   canvas.addEventListener('pointerleave', () => {
     hovering = false;
     hoverHead = false;
+    hideHaloSoon();
   });
+
+  barEl.addEventListener('pointerover', e => {
+    if (e.pointerType === 'mouse') showHalo();
+  });
+  barEl.addEventListener('pointerout', () => hideHaloSoon(220));
+  stageEl.addEventListener('focusin', showHalo);
+  stageEl.addEventListener('focusout', () => hideHaloSoon(120));
 
   canvas.addEventListener('pointerdown', e => {
     if (!loaded || e.button > 0) return;
