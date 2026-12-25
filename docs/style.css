@@ -68,9 +68,9 @@ h2 svg { width: 38px }
 #stories { margin: 84px 0 50px }
 #stories .heading { margin-bottom: 10px }
 .reading,.play { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px }
-.reading button,.play button { display: flex; align-items: center; gap: 20px; text-align: left }
-.reading button { padding: 20px 8px 23px 3px; border-bottom: 1px solid var(--line) }
-.reading i { margin-left: auto; font-size: 24px; font-style: normal; color: var(--leaf) }
+.reading button,.reading a,.play button,.play a { display: flex; align-items: center; gap: 20px; text-align: left }
+.reading button,.reading a { padding: 20px 8px 23px 3px; border-bottom: 1px solid var(--line); text-decoration: none }
+.reading i,.play i { margin-left: auto; font-size: 24px; font-style: normal; color: var(--leaf) }
 .stamp { flex: none; height: 90px; width: 77px; border: 3px dashed #faf0da; outline: 1px solid #e4d4af; background-color: #fff; transform: rotate(-5deg) }
 .mail { background: #fff url("art/mushroom.webp") -1px -43px / 146px auto no-repeat }
 .fruit { background: #fff url("art/orange.webp") 0 0 / 94px auto no-repeat; transform: rotate(4deg) }
@@ -80,9 +80,10 @@ h2 svg { width: 38px }
 .knock summary:focus-visible { outline: 3px solid #c36e20; outline-offset: 4px }
 .knock[open] summary { margin-bottom: 1.2em; color: var(--leaf); background: #e9eede }
 .reading b,.play b { display: block; font-size: 22px; letter-spacing: .045em; color: var(--ink) }
-.reading small,.play button { color: var(--muted); font-size: 15px }
-.play button { background: #e9eede; padding: 32px; border-radius: 5px; justify-content: space-between }
-.play button + button { background: #f9ead8 }
+.reading small,.play button,.play a { color: var(--muted); font-size: 15px; text-decoration: none }
+.play button,.play a { background: #e9eede; padding: 32px; border-radius: 5px; justify-content: space-between }
+.play button + button,.play a:nth-of-type(2) { background: #f9ead8 }
+.play a:nth-of-type(1) { background: #f3ecdc }
 .play b { font-size: 25px; margin: 5px 0 }
 .play small,.bar span { font-size: 14px; letter-spacing: .18em; color: var(--leaf) }
 .play button + button small { color: var(--clay) }
@@ -129,11 +130,11 @@ dialog::backdrop { background: #34231888; backdrop-filter: blur(4px) }
 #swatches span { display: block; font: 12px/1.8 monospace }
 .sample { max-height: 20dvh; max-width: 70%; margin: 15px auto; mix-blend-mode: multiply; transform: rotate(-3deg); border-radius: 14px }
 @media (hover:hover) {
-  nav > *:hover,footer a:hover,.reading button:hover b,#about a:hover,.lucky:hover { color: var(--clay) }
+  nav > *:hover,footer a:hover,.reading button:hover b,.reading a:hover b,#about a:hover,.lucky:hover { color: var(--clay) }
   .primary:hover { background: #284939; transform: translateY(-2px) }
   .lucky:hover svg { transform: rotate(95deg) }
   .sheet:hover { transform: translateY(-7px) rotate(0deg) }
-  .play button:hover,#swatches button:hover,.pager button:hover,.tools button:hover { transform: translateY(-3px) }
+  .play button:hover,.play a:hover,#swatches button:hover,.pager button:hover,.tools button:hover { transform: translateY(-3px) }
 }
 @media(max-width:960px) {
   .wrap { width: 91% }
@@ -142,8 +143,8 @@ dialog::backdrop { background: #34231888; backdrop-filter: blur(4px) }
   .welcome p { letter-spacing: .035em }
   .actions { margin-top: 20px }
   .reading,.play { gap: 20px }
-  .play button { padding: 20px }
-  .reading button { gap: 12px }
+  .play button,.play a { padding: 20px }
+  .reading button,.reading a { gap: 12px }
   .reading b { font-size: 20px }
   .reading small { font-size: 14px }
   .sheet { padding: 8px }
@@ -175,13 +176,13 @@ dialog::backdrop { background: #34231888; backdrop-filter: blur(4px) }
   #stories { margin: 55px 0 32px }
   .reading,.play { grid-template-columns: 1fr }
   .reading { gap: 0 }
-  .reading button { padding: 18px 0; gap: 4.2% }
+  .reading button,.reading a { padding: 18px 0; gap: 4.2% }
   .reading b { font-size: 18px }
   .reading small { font-size: 13px }
   .stamp { width: 60px; height: 69px }
   .mail { background-size: 116px; background-position: -2px -36px }
   .fruit { background-size: 68px }
-  .play button { font-size: 14px; padding: 18px; gap: 12px }
+  .play button,.play a { font-size: 14px; padding: 18px; gap: 12px }
   .play b { font-size: 21px }
   .mini,.chips { width: 23% }
   #about { flex-direction: column; margin: 44px auto; gap: 14px; font-size: 15px }

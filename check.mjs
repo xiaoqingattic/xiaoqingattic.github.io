@@ -7,12 +7,21 @@ const git = (...args) => execFileSync('git', args, { maxBuffer: 4 * 1024 * 1024 
 const files = [
   '.gitignore', 'README.md', 'check.mjs', 'docs/.nojekyll',
   'docs/attic.js', 'docs/postcard.js', 'docs/index.html', 'docs/style.css', 'docs/art/sun.svg',
-  ...['ants', 'attic', 'lotus', 'mushroom', 'orange'].map(id => 'docs/art/' + id + '.webp')
+  'docs/discover/badge.html', 'docs/discover/day1-notes.webp',
+  'docs/discover/index.html', 'docs/discover/marble.html', 'docs/discover/puppy-badge.webp',
+  ...['ants', 'attic', 'attic-first-day', 'bookbinder', 'cloud-laundry',
+      'eight-looks', 'lotus', 'mushroom', 'orange', 'snow-ears', 'sun-patch'].map(id => 'docs/art/' + id + '.webp')
 ].sort();
 const list = live ? git('ls-tree', '-r', '--name-only', 'HEAD') : git('ls-files');
 assert.deepEqual(list.toString().trim().split('\n'), files, 'Check public file list');
 const base = 'https://xiaoqingattic.github.io/';
-const destinations = new Set([base, base + '#postcard', 'https://afdian.com/a/xiaoqingattic', 'http://127.0.0.1:8080/']);
+const destinations = new Set([
+  base, base + '#postcard',
+  'https://afdian.com/a/xiaoqingattic',
+  'https://afdian.com/p/4bfb7e2ef9e711f185e3525400c8052f',
+  'https://afdian.com/p/a7211222fc7c11f1a69b525400c8052f',
+  'http://127.0.0.1:8080/',
+]);
 const sensitive = /\/Users\/|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b1[3-9]\d{9}\b|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[\w]{30,}|-----BEGIN [\w ]*PRIVATE KEY-----/i;
 
 for (const file of files) {
@@ -31,7 +40,7 @@ for (const file of files) {
     const body = bytes.toString();
     assert.ok(!sensitive.test(body), 'Review text in ' + file);
     for (const url of body.match(/https?:\/\/[^\s"')]+/g) || []) {
-      if (file.endsWith('.svg') && url === 'http://www.w3.org/2000/svg') continue;
+      if ((file.endsWith('.svg') || file.endsWith('.html')) && url === 'http://www.w3.org/2000/svg') continue;
       assert.ok(destinations.has(url), 'Check URL in ' + file);
     }
   }

@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'sha256-ikl9kKn87pVYYYYFs7L331OV/l83G/jV+L4CWCLidvU=';base-uri 'none';form-action 'none'">
+<title>楼上的弹珠 · 小发现</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#fff1ce;background:#0e2533;font:16px/1.6 system-ui,sans-serif;--gold:#ffcf8c;--mint:#9de4d2;--book:"Songti SC","STSong","Noto Serif CJK SC",serif}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#214655,transparent 72%);padding:0 0 env(safe-area-inset-bottom)}
+main{width:min(94%,760px);margin:auto;padding:clamp(12px,3vh,36px) 0;text-align:center}
+button,a{font:inherit;touch-action:manipulation;color:inherit;cursor:pointer;border:none;background:none;text-decoration:none;padding:0}
+:is(button,a):focus-visible{outline:3px solid #96ecdb;outline-offset:4px}
+button[aria-disabled=true]{cursor:default}
+nav,header,.foot,.pads,.actions,.trace{display:flex;align-items:center;justify-content:space-between}
+nav{font-size:14px;color:#daebe4}
+nav a,nav button{display:inline-flex;align-items:center;min-height:42px;gap:6px;padding:0 6px}
+nav svg,.actions svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#sound[aria-pressed=true]{color:var(--mint)}
+#sound[aria-pressed=true] .silent,#sound[aria-pressed=false] .audible{display:none}
+header{margin:12px 3px 18px;gap:5px}
+h1{margin:0;font:600 clamp(26px,5vw,40px)/1.3 var(--book);letter-spacing:.09em}
+#chapter{letter-spacing:.12em;color:var(--gold);font:500 clamp(14px,3vw,17px)/1.6 var(--book)}
+.stage{border:1px solid #edc48080;box-shadow:0 10px 25px #0003;overflow:hidden;border-radius:20px;background:#18323f}
+.scene{display:block;width:100%;height:auto}
+.pads{background:#4b2b23;padding:0 0 5px}
+.pad{width:33.333%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:10px;color:#ffedcc;background:linear-gradient(#88492f,#613426);box-shadow:inset 0 2px #cf8557,inset 0 -2px #371d19;border-left:1px solid #311d1c;position:relative}
+.pad:focus-visible{outline-offset:-5px;z-index:1}
+.pad b{font:600 16px/1.5 var(--book);letter-spacing:.08em}
+.pad kbd{font:600 14px/23px ui-rounded,system-ui;width:25px;height:25px;border:1px solid #f2c29f88;border-radius:50%}
+.pad.hit,.pad[aria-disabled=false]:active{background:#f8cb7e;color:#502a1b;box-shadow:inset 0 0 0 3px #fff1b7}
+.pad.hit kbd{border-color:currentColor;background:#fff0be}
+.pad.hit:before{content:"";position:absolute;top:0;left:50%;transform:translate(-50%,-98%);border-inline:10px solid transparent;border-bottom:10px solid #fff1b7}
+.trace{justify-content:center;gap:10px;margin:22px auto 10px}
+.trace span{height:30px;width:30px;border-radius:50%;border:1px solid #b9d6da85;display:grid;place-items:center;color:#cce5e2;font:600 14px system-ui}
+.trace .ok{color:#113b41;background:var(--mint);border-color:var(--mint)}
+.trace .now{color:#523323;background:var(--gold);border-color:#ffdf9c}
+#prompt{font:500 clamp(16px,3vw,19px)/1.65 var(--book);min-height:2em;margin:5px 0}
+.actions{justify-content:center;gap:16px;margin:12px 0 16px}
+#go{min-width:164px;min-height:49px;border-radius:32px;font-weight:600;color:#422918;background:var(--gold);padding:10px 21px;box-shadow:0 3px #ac653a;letter-spacing:.05em}
+#go:active{transform:translateY(2px);box-shadow:none}
+#reset{display:inline-flex;align-items:center;gap:4px;color:#c6dedc;font-size:14px;min-height:44px}
+[hidden]{display:none!important}
+.foot{justify-content:center;color:#b8d2d3;font-size:13px;gap:1em;flex-wrap:wrap}
+@media(hover:hover){.pad[aria-disabled=false]:not(.hit):hover{filter:brightness(1.17)}#go:hover{background:#ffdd9c}a:hover,#reset:hover{color:#ffe4b4}}
+@media(max-width:550px){main{width:93%}header{margin:14px 1px 19px}#chapter{letter-spacing:.02em}.pad{gap:6px}.pad b{font-size:15px}.pad kbd{height:22px;width:22px;line-height:20px;font-size:12px}.stage{border-radius:13px}.foot{font-size:12px}.actions{gap:12px}.trace{margin-top:22px}#prompt{min-height:3.3em;display:grid;place-items:center;margin:auto;max-width:20em}}
+@media(max-height:760px) and (min-width:551px){main{width:min(94%,630px);padding:9px 0}header{margin:5px 0 12px}.trace{margin:12px auto 3px}.actions{margin:5px 0 12px}.pad{min-height:48px}}
+@media(max-height:500px) and (min-width:550px){main{display:grid;grid-template-columns:60% 38%;column-gap:2%;align-items:center;width:min(96%,810px)}nav{grid-column:1/-1}header{grid-column:2;justify-content:center;flex-wrap:wrap}h1{font-size:24px}.stage{grid-column:1;grid-row:2/6;align-self:start}.trace{margin:2px 0 6px;gap:6px}.actions{flex-wrap:wrap;gap:3px 8px}.foot{grid-column:1/-1}#go{min-width:100px;padding:5px 14px;min-height:42px}#prompt{font-size:15px}.pad{min-height:43px}}
+</style>
+<main>
+<nav><a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>小发现</a>
+<button id="sound" type="button" aria-pressed="false" aria-label="音效"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="silent" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M16 9q3 3 0 6M19 6q6 6 0 12"/></svg><span>静音</span></button></nav>
+<header><h1>楼上的弹珠</h1><span id="chapter">第一夜　·　松木香</span></header>
+<div class="stage">
+<svg class="scene" viewBox="0 0 720 336" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#183440"/><stop offset="1" stop-color="#30635d"/></linearGradient>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0d233e"/><stop offset=".63" stop-color="#365477"/><stop offset="1" stop-color="#a4757c"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#904f39"/><stop offset=".7" stop-color="#c48154"/><stop offset="1" stop-color="#97573b"/></linearGradient>
+ <linearGradient id="drape"><stop stop-color="#743d34"/><stop offset=".47" stop-color="#c06a43"/><stop offset=".7" stop-color="#e69a57"/><stop offset="1" stop-color="#814434"/></linearGradient>
+ <radialGradient id="shine"><stop stop-color="#ffc369" stop-opacity=".8"/><stop offset="1" stop-color="#fc9d53" stop-opacity="0"/></radialGradient>
+ <radialGradient id="orb" cx=".32" cy=".24" r=".8"><stop stop-color="#d5fff3"/><stop offset=".24" stop-color="#65e3dc"/><stop offset=".78" stop-color="#03617a"/><stop offset="1" stop-color="#76f8e4"/></radialGradient>
+ <pattern id="stars" width="101" height="74" patternUnits="userSpaceOnUse"><g fill="#fff4d8"><circle cx="21" cy="18" r="1.2"/><circle cx="57" cy="45" r=".9"/><path d="m89 11 1 4 3 1-3 1-1 4-1-4-3-1 3-1Z"/></g></pattern>
+ <pattern id="panel" width="37" height="60" patternUnits="userSpaceOnUse"><path d="M1 0V60M5 0V60" stroke="#081f26" stroke-opacity=".17" stroke-width="2"/></pattern>
+ <pattern id="lit" width="53" height="42" patternUnits="userSpaceOnUse"><rect x="4" y="7" width="10" height="14" rx="1" fill="#f3c383"/><rect x="25" y="7" width="10" height="14" rx="1" fill="#415673"/></pattern>
+ <g id="curtain"><path d="M0 0H95Q90 86 33 147Q47 175 48 225Q26 236 0 226Z" fill="url(#drape)"/><path d="M28 0Q33 91 14 144L26 227M64 0Q54 87 19 144L4 225M85 0Q77 74 29 144L38 223" fill="none" stroke="#603133" stroke-width="6" opacity=".53"/><path d="M0 140 36 142 36 150 0 153" fill="#edaf59"/><path d="M34 146Q65 136 57 170" stroke="#d8a264" stroke-width="3" fill="none"/><path d="M57 165l-10 23 16 3Z" fill="#f6c76e"/></g>
+ <g id="star"><path d="M0-11 2-2 10 0 2 2 0 11-2 2-10 0-2-2Z" fill="#fce0a6"/></g>
+</defs>
+<rect width="720" height="276" fill="url(#wall)"/><rect width="720" height="276" fill="url(#panel)"/>
+<path d="M142 0H578V228H142Z" fill="#472b28"/><path d="M161 0H559V207H161Z" fill="url(#sky)"/>
+<path fill="url(#stars)" d="M161 0H559V150H161Z"/>
+<circle cx="421" cy="61" r="77" fill="url(#shine)" opacity=".35"/><circle cx="421" cy="61" r="31" fill="#ffedbf"/><path d="M407 44a9 9 0 1 1 0 1M430 70a5 5 0 1 1 0 1" fill="#e6b77d" opacity=".32"/>
+<path fill="#47516a" d="M160 167 205 128 249 155 302 105 350 142 383 120 416 144 450 132 487 159 522 110 558 125V209H160Z"/>
+<path fill="#192d44" d="M162 168h44v-31l8-5v-15h10v10l23-17 39 29v41l30-24 42 23v-14l35-27 37 27v12l24-19v-27h15v14l17-11 36 32 37-20v62H162Z"/>
+<path fill="url(#lit)" d="M212 143H276V208H212ZM368 168H421V208H368ZM454 164H515V208H454Z"/>
+<path d="m205 139 42-30 42 31m64 24 40-28 40 29m9-1 44-32 41 37" stroke="#c0d7de" stroke-width="6" stroke-linecap="round" fill="none"/>
+<path d="M161 0V211H560V0M356 0V211M161 100H560" fill="none" stroke="#613c32" stroke-width="13"/>
+<path d="M168 0V206M363 0V206M164 106H553" fill="none" stroke="#ca8956" stroke-width="2"/>
+<rect x="123" y="207" width="468" height="18" rx="3" fill="#9e5e3e"/><path stroke="#f4b970" stroke-width="4" d="M125 207H590"/>
+<use href="#curtain" x="121"/><use href="#curtain" transform="translate(599 0) scale(-1 1)"/>
+<g transform="translate(654 130) rotate(8)"><rect x="-44" y="-57" width="88" height="114" rx="3" fill="#754330" stroke="#c68b56" stroke-width="3"/><rect x="-35" y="-48" width="70" height="95" fill="#ffdb95"/><path d="M-31 39V10L-10-12 4 7 15-6 31 10V39Z" fill="#397a73"/><circle cx="-8" cy="-27" r="10" fill="#df7747"/></g>
+<path d="M0 247H720V270H0Z" fill="#4f302a"/><path d="M0 249H720" stroke="#aa6848" stroke-width="5"/>
+<path fill="url(#wood)" d="M0 269H720V336H0Z"/>
+<path stroke="#713e2b" stroke-width="2" opacity=".6" d="M0 284H720M0 312H720M207 269 181 336M460 269 482 336M584 269 647 336M85 269 20 336M360 269V284M300 312 296 336"/>
+<g fill="none" stroke="#f7bb78" stroke-linecap="round" opacity=".58"><path d="M0 287H720M0 314H720M245 303q40-7 65-4t77 0M405 326q19-6 48-2M11 326h96M591 321q33 6 118 2M430 274h106"/></g>
+<circle cx="69" cy="110" r="170" fill="url(#shine)"/>
+<path stroke="#452a22" stroke-width="5" d="M69 0V66"/><path fill="#50332b" d="M55 59h28v19H55Z"/>
+<ellipse cx="69" cy="114" rx="19" ry="21" fill="#fff5b3"/>
+<path d="M14 113Q20 66 69 66T124 113Z" fill="#d97539"/><path d="M14 113Q70 106 124 113" stroke="#ffc475" stroke-width="6" fill="none"/>
+<path d="M26 102Q35 80 55 77" stroke="#ffd082" stroke-width="5" fill="none" stroke-linecap="round"/>
+<g transform="translate(119 294)"><ellipse rx="100" ry="13" fill="#4b2323" opacity=".5"/>
+<rect x="-81" y="-31" width="156" height="32" rx="5" fill="#653d38"/>
+<path d="M-68-26H73V-6H-68Q-78-15-68-26" fill="#eac48a"/><path d="M-62-14H72M-32-21H72" stroke="#b88751" stroke-width="2"/>
+<rect x="-69" y="-52" width="163" height="22" rx="4" fill="#246860"/><path stroke="#e7ae6c" stroke-width="5" d="M-57-51V-32M68-51V-32"/>
+<rect x="-77" y="-77" width="143" height="25" rx="4" fill="#a6432c"/>
+<path fill="#f7dca9" d="M-66-73H64V-57H-66Q-72-64-66-73"/>
+<path fill="#ed9155" d="M7-62H23V-29L16-35 7-29Z"/></g>
+<ellipse cx="596" cy="298" rx="118" ry="14" fill="#4e2821" opacity=".56"/>
+<path d="M490 274Q481 248 515 248Q601 235 678 246Q711 244 701 277Q705 303 656 301L516 299Q481 298 490 274" fill="#954138"/>
+<path d="M490 268Q517 281 611 276T702 261" stroke="#f4ba69" stroke-width="4" fill="none" stroke-dasharray="9 5"/>
+<g transform="translate(543 232)">
+ <ellipse cx="7" cy="3" rx="51" ry="22" fill="#6b3221" opacity=".38"/>
+ <path d="M-55 1C-52-45-13-58 22-35C42-22 48 11 15 15H-34Q-57 15-55 1" fill="#db803d"/>
+ <path d="M-30-38l6 17 7-22m15 0 5 17 8-14" fill="#9c4929"/>
+ <path d="M-22-16-20-49-1-36Q11-41 24-36L44-48 42-16Q41 11 12 11Q-17 11-22-16" fill="#f4ad58"/>
+ <path d="M-13-8Q-3-22 10-10Q23-22 33-8Q30 10 10 10T-13-8" fill="#ffe1a2"/>
+ <path stroke="#573026" stroke-width="3" stroke-linecap="round" fill="none" d="M-11-17q6 6 12 0m17 0q6 6 12 0"/><path fill="#a44d36" d="M6-10H14L10-5Z"/>
+ <path stroke="#faa653" stroke-width="15" stroke-linecap="round" fill="none" d="M-46-17Q-68 16-24 17H9"/><path stroke="#ffe6ae" stroke-width="15" stroke-linecap="round" d="M1 17H12"/>
+</g>
+<g id="reply" visibility="hidden"><use href="#star" x="494" y="87"/><use href="#star" x="482" y="128"/><g transform="translate(454 182)"><circle r="23" fill="#f5cb76" stroke="#ae6637" stroke-width="3"/><circle r="18" fill="none" stroke="#b27134" stroke-dasharray="2 2"/><text y="8" text-anchor="middle" fill="#8e5029" font-family="serif" font-size="25">伍</text></g></g>
+<ellipse id="shade" cx="360" cy="290" rx="25" ry="7" fill="#472421" opacity=".5"/>
+<g id="impact" visibility="hidden"><ellipse rx="45" ry="10" stroke-width="4" fill="none" stroke="#fff1a9"/><path fill="none" stroke="#fff2bc" stroke-width="5" stroke-linecap="round" d="M-40-18l-11-8M-28-39l-6-12M33-40l8-12M44-21l12-6"/></g>
+<g id="ball" transform="translate(360 266)"><circle r="24" fill="url(#orb)" stroke="#bafbf2" stroke-width="1.8"/><path d="M-21 4Q-2-18 20-8Q-4-4-12 18Z" fill="#fff2b9" opacity=".81"/><path d="M-8 21Q16 10 22-2Q18 19-8 21" fill="#4adab5"/><ellipse cx="-8" cy="-13" rx="8" ry="4" fill="white" transform="rotate(-30 -8 -13)"/></g>
+</svg>
+<div class="pads" role="group" aria-label="按落点的先后顺序敲击">
+<button class="pad" aria-disabled="true"><kbd>1</kbd><b>书堆</b></button>
+<button class="pad" aria-disabled="true"><kbd>2</kbd><b>木板</b></button>
+<button class="pad" aria-disabled="true"><kbd>3</kbd><b>软垫</b></button>
+</div>
+</div>
+<div id="trace" class="trace" aria-hidden="true"></div>
+<p id="prompt" role="status" aria-atomic="true">记住弹珠落下的顺序，再照着敲一遍。</p>
+<div class="actions"><button id="go">放下弹珠</button>
+<button id="reset" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg>重来</button></div>
+<div class="foot" id="tip">轻点画面下沿的木键，或按 1、2、3</div>
+<noscript>打开浏览器的 JavaScript 功能后就能玩了。</noscript>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const pads=Array.from(document.querySelectorAll('.pad'));
+const buttons=el('go'), reset=el('reset'), sound=el('sound'), promptLine=el('prompt');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+const names=['书堆','木板','软垫'];
+const land=[[120,217],[360,290],[628,245]];
+const chapters=['第一夜　·　松木香','第二夜　·　小房间','第三夜　·　厚地毯'];
+let variation=0, phase='start', level=0, answered=0, mistakes=0, sequence=[], run=0, raf, lightOff, ctx, on=false;
+function audioState(active){
+  on=active;
+  sound.setAttribute('aria-pressed',String(on));
+  sound.querySelector('span').textContent=on?'音效开':'静音';
+}
+sound.onclick=async()=>{
+  if(on){audioState(false);return}
+  try{
+    ctx??=new AudioContext();
+    await ctx.resume();
+    audioState(ctx.state==='running');
+  }catch{audioState(false)}
+  if(!on)el('tip').textContent='音效暂不可用，看亮起的数字也能玩。';
+};
+function knock(i){
+  if(!on||ctx?.state!=='running')return;
+  const t=ctx.currentTime;
+  const base=[392,523.25,329.63][i];
+  for(const [factor,volume] of [[1,0.055],[2.42,0.013]]){
+    const note=ctx.createOscillator(), amp=ctx.createGain();
+    note.frequency.value=base*factor;
+    amp.gain.setValueAtTime(0,t);
+    amp.gain.linearRampToValueAtTime(volume,t+.006);
+    amp.gain.exponentialRampToValueAtTime(.0001,t+.23/factor);
+    note.connect(amp).connect(ctx.destination);
+    note.start(t);note.stop(t+.25);
+  }
+}
+function show(x,y,floor,angle){
+  el('ball').setAttribute('transform','translate('+x+' '+y+') rotate('+angle+')');
+  const shadow=el('shade');
+  shadow.setAttribute('cx',x);shadow.setAttribute('cy',floor);
+  shadow.setAttribute('opacity',Math.max(.07,.58-(floor-y-24)/260));
+}
+function dim(){
+  pads.forEach(p=>p.classList.remove('hit'));
+  el('impact').setAttribute('visibility','hidden');
+}
+function strike(i){
+  clearTimeout(lightOff);
+  dim();
+  const [x,y]=land[i];
+  show(x,y-24,y,i*115);
+  pads[i].classList.add('hit');
+  el('impact').setAttribute('transform','translate('+x+' '+y+')');
+  el('impact').setAttribute('visibility','visible');
+  knock(i);
+  lightOff=setTimeout(dim,320);
+}
+function mode(next,label,message){
+  phase=next;
+  buttons.textContent=label;
+  promptLine.textContent=message;
+  reset.hidden=next==='start'||next==='end';
+  pads.forEach(p=>{
+    p.setAttribute('aria-disabled',String(next!=='answer'));
+    p.tabIndex=next==='answer'?0:-1;
+  });
+}
+function trace(){
+  const dots=sequence.map((i,k)=>{
+    const dot=document.createElement('span');
+    if(k<answered){dot.className='ok';dot.textContent=i+1}
+    else dot.textContent='·';
+    return dot;
+  });
+  el('trace').replaceChildren(...dots);
+}
+function cancel(){
+  run++;
+  cancelAnimationFrame(raf);
+  clearTimeout(lightOff);dim();
+}
+function ready(){
+  cancel();
+  answered=0;mistakes=0;
+  el('chapter').textContent=chapters[level];
+  el('reply').setAttribute('visibility','hidden');
+  show(360,266,290,0);
+  sequence=[[1,0,2],[2,0,1,0],[0,2,1,2,0]][level].map(i=>(i+variation)%3);
+  trace();
+  mode('start','放下弹珠','记住弹珠落下的顺序，再照着敲一遍。');
+}
+function ask(){
+  const remaining=sequence.length-answered;
+  const next=sequence[answered];
+  const clue=mistakes>=2?'下一下敲 '+(next+1)+' 号'+names[next]+'。':answered?'接住了，还剩 '+remaining+' 下。':'轮到你了，按刚才的顺序敲 '+remaining+' 下。';
+  mode('answer','再看一遍',clue);
+}
+function demonstrate(){
+  cancel();
+  answered=0;trace();
+  const id=run;
+  mode('demo','暂停','看好，弹珠要落下来了。');
+  // Move between actual contact heights along a constant-gravity arc.
+  function step(k){
+    const i=sequence[k], [x,y]=land[i];
+    const [fromX,fromY]=k?land[sequence[k-1]]:[x,50];
+    const duration=k?760:540;
+    const begin=performance.now();
+    function frame(now){
+      if(id!==run)return;
+      const u=Math.max(0,Math.min(1,(now-begin)/duration));
+      if(!reduce.matches){
+        const floor=k?fromY+(y-fromY)*u:y;
+        const h=k?floor-24-4*126*u*(1-u):26+(y-50)*u*u;
+        show(fromX+(x-fromX)*u,h,floor,115*i+(1-u)*(fromX-x)*.6);
+      }
+      if(u<1){raf=requestAnimationFrame(frame);return}
+      strike(i);
+      promptLine.textContent='第 '+(k+1)+' 下，'+(i+1)+' 号'+names[i]+'。';
+      const dots=el('trace').children;
+      if(k)dots[k-1].className='';
+      dots[k].textContent=i+1;dots[k].className='now';
+      if(k+1<sequence.length){step(k+1);return}
+      const until=now+870;
+      function finish(t){
+        if(id!==run)return;
+        if(t<until)raf=requestAnimationFrame(finish);
+        else{trace();ask()}
+      }
+      raf=requestAnimationFrame(finish);
+    }
+    raf=requestAnimationFrame(frame);
+  }
+  step(0);
+}
+function pause(){
+  cancel();trace();
+  mode('pause','从头再看','这一夜先停在这里。');
+}
+function answer(i){
+  if(phase!=='answer')return;
+  strike(i);
+  if(i!==sequence[answered]){
+    mistakes++;
+    mode('miss','再试一次','第 '+(answered+1)+' 下没跟上。再看一遍吧。');
+    return;
+  }
+  answered++;trace();
+  if(answered<sequence.length){ask();return}
+  if(level===2){
+    el('reply').setAttribute('visibility','visible');
+    mode('end','再玩一次','嗒。窗台上多了一枚五分钱。');
+    el('chapter').textContent='尾声　·　只响了一下';
+  }else{
+    mode('next','下一夜',level===0?'松木地板响了三声，猫没醒。':'弹珠滚进北边的小房间，忽然静了。');
+  }
+}
+buttons.onclick=()=>{
+  if(phase==='demo'){pause();return}
+  if(phase==='end'){level=0;variation=(variation+1)%3;ready()}
+  if(phase==='next'){level++;ready()}
+  demonstrate();
+};
+reset.onclick=()=>{level=0;ready();buttons.focus()};
+pads.forEach((p,i)=>p.onclick=()=>answer(i));
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+  if(e.repeat){
+    if(e.key==='Enter'||e.key===' ')e.preventDefault();
+    return;
+  }
+  if(['1','2','3'].includes(e.key))answer(Number(e.key)-1);
+  if(e.key==='Escape'&&phase==='demo')pause();
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&phase==='demo')pause();
+});
+ready();
+</script>
+</html>
