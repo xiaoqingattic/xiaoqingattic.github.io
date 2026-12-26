@@ -11,11 +11,15 @@ const files = [
   'docs/discover/badge.html', 'docs/discover/day1-notes.webp',
   'docs/discover/index.html', 'docs/discover/marble.html', 'docs/discover/puppy-badge.webp',
   'docs/live2d/core.js', 'docs/live2d/framework.js',
-  'docs/live2d/model/Qing.2048/texture_00.png',
-  'docs/live2d/model/Qing.cdi3.json', 'docs/live2d/model/Qing.moc3',
-  'docs/live2d/model/Qing.model3.json', 'docs/live2d/model/Qing.physics3.json',
-  ...['Cool', 'Daily', 'Focus', 'Joy', 'Shy', 'Smile', 'Surprise', 'Wink'].map(id => 'docs/live2d/model/expressions/' + id + '.exp3.json'),
-  ...['Hello', 'Idle', 'Laugh', 'Look', 'Vowels', 'Wave', 'Wink'].map(id => 'docs/live2d/model/motions/' + id + '.motion3.json'),
+  'docs/companion.css',
+  ...['model', 'blue', 'island'].flatMap(folder => {
+    const base = 'docs/live2d/' + folder + '/';
+    return [
+      ...['2048/texture_00.png', 'cdi3.json', 'moc3', 'model3.json', 'physics3.json'].map(f => base + 'Qing.' + f),
+      ...['Cool', 'Daily', 'Focus', 'Joy', 'Shy', 'Smile', 'Surprise', 'Wink'].map(id => base + 'expressions/' + id + '.exp3.json'),
+      ...['Hello', 'Idle', 'Laugh', 'Look', 'Vowels', 'Wave', 'Wink'].map(id => base + 'motions/' + id + '.motion3.json'),
+    ];
+  }),
   ...['ants', 'attic', 'attic-first-day', 'bookbinder', 'cloud-laundry',
       'eight-looks', 'lotus', 'mushroom', 'orange', 'snow-ears', 'sun-patch'].map(id => 'docs/art/' + id + '.webp')
 ].sort();

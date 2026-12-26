@@ -1,0 +1,571 @@
+{
+	"Version": 3,
+	"Parameters": [
+		{
+			"Id": "ParamEyeBallX",
+			"GroupId": "",
+			"Name": "视线左右"
+		},
+		{
+			"Id": "ParamEyeBallY",
+			"GroupId": "",
+			"Name": "视线上下"
+		},
+		{
+			"Id": "ParamEyeROpen",
+			"GroupId": "",
+			"Name": "右眼开合"
+		},
+		{
+			"Id": "ParamEyeLOpen",
+			"GroupId": "",
+			"Name": "左眼开合"
+		},
+		{
+			"Id": "ParamEyeSmile",
+			"GroupId": "",
+			"Name": "笑眼"
+		},
+		{
+			"Id": "ParamMouthOpenY",
+			"GroupId": "",
+			"Name": "张口"
+		},
+		{
+			"Id": "ParamMouthForm",
+			"GroupId": "",
+			"Name": "嘴角"
+		},
+		{
+			"Id": "ParamMouthRound",
+			"GroupId": "",
+			"Name": "收圆"
+		},
+		{
+			"Id": "ParamMouthWide",
+			"GroupId": "",
+			"Name": "展唇"
+		},
+		{
+			"Id": "ParamBlush",
+			"GroupId": "",
+			"Name": "腮红"
+		},
+		{
+			"Id": "ParamAngleX",
+			"GroupId": "",
+			"Name": "转头"
+		},
+		{
+			"Id": "ParamAngleY",
+			"GroupId": "",
+			"Name": "俯仰"
+		},
+		{
+			"Id": "ParamAngleZ",
+			"GroupId": "",
+			"Name": "歪头"
+		},
+		{
+			"Id": "ParamBodyAngleX",
+			"GroupId": "",
+			"Name": "转身"
+		},
+		{
+			"Id": "ParamBodyAngleZ",
+			"GroupId": "",
+			"Name": "重心"
+		},
+		{
+			"Id": "ParamBreath",
+			"GroupId": "",
+			"Name": "呼吸"
+		},
+		{
+			"Id": "ParamHairBack",
+			"GroupId": "",
+			"Name": "长发余摆"
+		},
+		{
+			"Id": "ParamHairFront",
+			"GroupId": "",
+			"Name": "刘海"
+		},
+		{
+			"Id": "ParamTuft",
+			"GroupId": "",
+			"Name": "呆毛"
+		},
+		{
+			"Id": "ParamWing",
+			"GroupId": "",
+			"Name": "刀翼开合"
+		},
+		{
+			"Id": "ParamZip",
+			"GroupId": "",
+			"Name": "半拉链黄拉片"
+		},
+		{
+			"Id": "ParamPouch",
+			"GroupId": "",
+			"Name": "风帽余摆"
+		},
+		{
+			"Id": "ParamBrowRY",
+			"GroupId": "",
+			"Name": "右眉高低"
+		},
+		{
+			"Id": "ParamBrowRAngle",
+			"GroupId": "",
+			"Name": "右眉角"
+		},
+		{
+			"Id": "ParamHairR",
+			"GroupId": "",
+			"Name": "右侧发"
+		},
+		{
+			"Id": "ParamArmR",
+			"GroupId": "",
+			"Name": "右抬臂"
+		},
+		{
+			"Id": "ParamElbowR",
+			"GroupId": "",
+			"Name": "右肘部"
+		},
+		{
+			"Id": "ParamWristR",
+			"GroupId": "",
+			"Name": "右手腕"
+		},
+		{
+			"Id": "ParamHandR",
+			"GroupId": "",
+			"Name": "右张手"
+		},
+		{
+			"Id": "ParamLegR",
+			"GroupId": "",
+			"Name": "右屈膝"
+		},
+		{
+			"Id": "ParamAnkleR",
+			"GroupId": "",
+			"Name": "右脚踝"
+		},
+		{
+			"Id": "ParamBrowLY",
+			"GroupId": "",
+			"Name": "左眉高低"
+		},
+		{
+			"Id": "ParamBrowLAngle",
+			"GroupId": "",
+			"Name": "左眉角"
+		},
+		{
+			"Id": "ParamHairL",
+			"GroupId": "",
+			"Name": "左侧发"
+		},
+		{
+			"Id": "ParamArmL",
+			"GroupId": "",
+			"Name": "左抬臂"
+		},
+		{
+			"Id": "ParamElbowL",
+			"GroupId": "",
+			"Name": "左肘部"
+		},
+		{
+			"Id": "ParamWristL",
+			"GroupId": "",
+			"Name": "左手腕"
+		},
+		{
+			"Id": "ParamHandL",
+			"GroupId": "",
+			"Name": "左张手"
+		},
+		{
+			"Id": "ParamLegL",
+			"GroupId": "",
+			"Name": "左屈膝"
+		},
+		{
+			"Id": "ParamAnkleL",
+			"GroupId": "",
+			"Name": "左脚踝"
+		},
+		{
+			"Id": "ParamCool",
+			"GroupId": "",
+			"Name": "挑眉与虎牙"
+		}
+	],
+	"ParameterGroups": [],
+	"Parts": [
+		{
+			"Id": "PartHairBack",
+			"Name": "HairBack"
+		},
+		{
+			"Id": "PartFeet",
+			"Name": "Feet"
+		},
+		{
+			"Id": "PartTorso",
+			"Name": "Torso"
+		},
+		{
+			"Id": "PartArmR",
+			"Name": "ArmR"
+		},
+		{
+			"Id": "PartArmL",
+			"Name": "ArmL"
+		},
+		{
+			"Id": "PartFace",
+			"Name": "Face"
+		},
+		{
+			"Id": "PartEyeR",
+			"Name": "EyeR"
+		},
+		{
+			"Id": "PartEyeL",
+			"Name": "EyeL"
+		},
+		{
+			"Id": "PartMouth",
+			"Name": "Mouth"
+		},
+		{
+			"Id": "PartHair",
+			"Name": "Hair"
+		},
+		{
+			"Id": "PartBrows",
+			"Name": "Brows"
+		},
+		{
+			"Id": "PartHeadset",
+			"Name": "Headset"
+		}
+	],
+	"Drawables": [
+		{
+			"Id": "Back",
+			"Name": "Back 长发内层"
+		},
+		{
+			"Id": "LocksR",
+			"Name": "LocksR 长发外束R"
+		},
+		{
+			"Id": "LocksL",
+			"Name": "LocksL 长发外束L"
+		},
+		{
+			"Id": "LegR",
+			"Name": "LegR 小腿与蓝边袜R"
+		},
+		{
+			"Id": "ShoeR",
+			"Name": "ShoeR 飞翼跑鞋R"
+		},
+		{
+			"Id": "LegL",
+			"Name": "LegL 小腿与蓝边袜L"
+		},
+		{
+			"Id": "ShoeL",
+			"Name": "ShoeL 飞翼跑鞋L"
+		},
+		{
+			"Id": "Hip",
+			"Name": "Hip 深蓝滚边运动短裤"
+		},
+		{
+			"Id": "Neck",
+			"Name": "Neck 颈部"
+		},
+		{
+			"Id": "Lining",
+			"Name": "Lining 风帽内衬"
+		},
+		{
+			"Id": "SleeveR",
+			"Name": "SleeveR 蓬袖上段R"
+		},
+		{
+			"Id": "PadR",
+			"Name": "PadR 冰蓝拼肩R"
+		},
+		{
+			"Id": "ForearmR",
+			"Name": "ForearmR 蓬袖下段R"
+		},
+		{
+			"Id": "CuffR",
+			"Name": "CuffR 蓝罗纹袖口R"
+		},
+		{
+			"Id": "HandR",
+			"Name": "HandR 握手R"
+		},
+		{
+			"Id": "PalmR",
+			"Name": "PalmR 招手R"
+		},
+		{
+			"Id": "SleeveL",
+			"Name": "SleeveL 蓬袖上段L"
+		},
+		{
+			"Id": "PadL",
+			"Name": "PadL 冰蓝拼肩L"
+		},
+		{
+			"Id": "ForearmL",
+			"Name": "ForearmL 蓬袖下段L"
+		},
+		{
+			"Id": "CuffL",
+			"Name": "CuffL 蓝罗纹袖口L"
+		},
+		{
+			"Id": "HandL",
+			"Name": "HandL 握手L"
+		},
+		{
+			"Id": "PalmL",
+			"Name": "PalmL 招手L"
+		},
+		{
+			"Id": "Jacket",
+			"Name": "Jacket 纸船风衣"
+		},
+		{
+			"Id": "Belt",
+			"Name": "Belt 罗纹下摆"
+		},
+		{
+			"Id": "Collar",
+			"Name": "Collar 半拉链立领"
+		},
+		{
+			"Id": "Pouch",
+			"Name": "Pouch 冰蓝风帽"
+		},
+		{
+			"Id": "Zip",
+			"Name": "Zip 黄色拉片"
+		},
+		{
+			"Id": "Face",
+			"Name": "Face 额头与脸颊"
+		},
+		{
+			"Id": "CheekR",
+			"Name": "CheekR 脸颊R"
+		},
+		{
+			"Id": "BlushR",
+			"Name": "BlushR 红晕R"
+		},
+		{
+			"Id": "CheekL",
+			"Name": "CheekL 脸颊L"
+		},
+		{
+			"Id": "BlushL",
+			"Name": "BlushL 红晕L"
+		},
+		{
+			"Id": "Sun",
+			"Name": "Sun 左脸半太阳"
+		},
+		{
+			"Id": "Nose",
+			"Name": "Nose 鼻尖"
+		},
+		{
+			"Id": "Bandage",
+			"Name": "Bandage 鼻梁创可贴"
+		},
+		{
+			"Id": "ScleraR",
+			"Name": "ScleraR 眼白R"
+		},
+		{
+			"Id": "IrisR",
+			"Name": "IrisR 琥珀虹膜R"
+		},
+		{
+			"Id": "PupilR",
+			"Name": "PupilR 瞳孔R"
+		},
+		{
+			"Id": "AmberR",
+			"Name": "AmberR 琥珀竖瞳R"
+		},
+		{
+			"Id": "GlintR",
+			"Name": "GlintR 双点高光R"
+		},
+		{
+			"Id": "LashR",
+			"Name": "LashR 上睫与眼尾R"
+		},
+		{
+			"Id": "CoolLashR",
+			"Name": "CoolLashR 斜挑眼线R"
+		},
+		{
+			"Id": "ClosedR",
+			"Name": "ClosedR 闭眼弧R"
+		},
+		{
+			"Id": "ScleraL",
+			"Name": "ScleraL 眼白L"
+		},
+		{
+			"Id": "IrisL",
+			"Name": "IrisL 琥珀虹膜L"
+		},
+		{
+			"Id": "PupilL",
+			"Name": "PupilL 瞳孔L"
+		},
+		{
+			"Id": "AmberL",
+			"Name": "AmberL 琥珀竖瞳L"
+		},
+		{
+			"Id": "GlintL",
+			"Name": "GlintL 双点高光L"
+		},
+		{
+			"Id": "LashL",
+			"Name": "LashL 上睫与眼尾L"
+		},
+		{
+			"Id": "CoolLashL",
+			"Name": "CoolLashL 斜挑眼线L"
+		},
+		{
+			"Id": "ClosedL",
+			"Name": "ClosedL 闭眼弧L"
+		},
+		{
+			"Id": "Mouth",
+			"Name": "Mouth 口腔"
+		},
+		{
+			"Id": "Tongue",
+			"Name": "Tongue 舌面"
+		},
+		{
+			"Id": "Teeth",
+			"Name": "Teeth 上齿"
+		},
+		{
+			"Id": "Lip",
+			"Name": "Lip 合唇"
+		},
+		{
+			"Id": "CoolMouth",
+			"Name": "CoolMouth 偏笑口腔"
+		},
+		{
+			"Id": "CoolTongue",
+			"Name": "CoolTongue 偏笑舌面"
+		},
+		{
+			"Id": "Fang",
+			"Name": "Fang 单颗虎牙"
+		},
+		{
+			"Id": "CoolLip",
+			"Name": "CoolLip 单边扬唇"
+		},
+		{
+			"Id": "HairCrown",
+			"Name": "HairCrown 发顶颅壳"
+		},
+		{
+			"Id": "Tuft",
+			"Name": "Tuft 呆毛"
+		},
+		{
+			"Id": "TempleR",
+			"Name": "TempleR 鬓发R"
+		},
+		{
+			"Id": "TempleL",
+			"Name": "TempleL 鬓发L"
+		},
+		{
+			"Id": "BangR",
+			"Name": "BangR 右前刘海"
+		},
+		{
+			"Id": "BangL",
+			"Name": "BangL 左前刘海"
+		},
+		{
+			"Id": "BangC",
+			"Name": "BangC 中前刘海"
+		},
+		{
+			"Id": "CoolBrowR",
+			"Name": "CoolBrowR 挑眉R"
+		},
+		{
+			"Id": "BrowR",
+			"Name": "BrowR 眉毛R"
+		},
+		{
+			"Id": "CoolBrowL",
+			"Name": "CoolBrowL 挑眉L"
+		},
+		{
+			"Id": "BrowL",
+			"Name": "BrowL 眉毛L"
+		},
+		{
+			"Id": "WingR",
+			"Name": "WingR 冰蓝长翼R"
+		},
+		{
+			"Id": "FinR",
+			"Name": "FinR 折纸短翼R"
+		},
+		{
+			"Id": "HeadsetR",
+			"Name": "HeadsetR 白釉太阳耳罩R"
+		},
+		{
+			"Id": "WingL",
+			"Name": "WingL 冰蓝长翼L"
+		},
+		{
+			"Id": "FinL",
+			"Name": "FinL 折纸短翼L"
+		},
+		{
+			"Id": "HeadsetL",
+			"Name": "HeadsetL 白釉太阳耳罩L"
+		},
+		{
+			"Id": "Bolt",
+			"Name": "Bolt 右鬓闪电发夹"
+		}
+	]
+}

@@ -56,7 +56,7 @@ let lastTrigger;
 
 const theme = XiaoqingTheme.mount({
   key: 'attic.palette',
-  sheets,
+  sheets: [...sheets, { id: 'island', colors: [] }],
   beforeChange() {
     if (viewer.open) viewer.close();
   }

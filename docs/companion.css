@@ -1,0 +1,314 @@
+/* 两个首页复用主题选择器的自定义色卡入口。 */
+:root[data-palette="island"]:not([data-theme="dark"]) {
+  --paper: #fff8e7;
+  --surface: #fffef7;
+  --ink: #503c32;
+  --copy: #503c32;
+  --muted: #776251;
+  --leaf: #08786d;
+  --clay: #955008;
+  --line: #e7d9bb;
+  --wash: #f6eed7;
+  --soft: #cdf3e5;
+  --peach: #ffe3ce;
+  --brush: #ffcf61;
+  --stroke: #ff8969;
+}
+button[data-palette="island"] { --chip1: #08786d; --chip2: #ff8969; --chip3: #ffcf61 }
+[data-scene] .companion {
+  --surface: var(--sys-surface-raised);
+  --ink: var(--sys-text-default);
+  --leaf: var(--sys-color-brand-primary);
+  --clay: var(--sys-text-link);
+  --line: var(--sys-border-subtle);
+  --muted: var(--sys-text-muted);
+  --wash: var(--sys-surface-mist);
+  --song: var(--font-family-serif);
+  --pen: var(--font-family-sans);
+}
+.companion button { cursor: pointer }
+.companion .companion-bar button { padding: 0 }
+.companion button.companion-status { pointer-events: auto }
+.companion[hidden],
+.companion-stage[hidden],
+.companion-bubble[hidden],
+.companion-status[hidden] {
+  display: none;
+}
+.companion {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+  user-select: none;
+}
+.companion.is-collapsed .companion-stage {
+  display: none;
+}
+.companion-stage {
+  position: relative;
+  width: 224px;
+  padding-top: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.companion-stage::before {
+  content: "";
+  position: absolute;
+  inset: 64px 16px 8px;
+  border-radius: 50% 50% 44% 44%;
+  background: radial-gradient(ellipse at 50% 62%, #ffe7b854 0%, #fffbf120 55%, transparent 74%);
+  pointer-events: none;
+  transition: transform .25s, opacity .25s;
+}
+.companion.is-halo .companion-stage::before {
+  transform: scale(1.05);
+}
+.companion-canvas {
+  position: relative;
+  width: 214px;
+  height: 266px;
+  display: block;
+  touch-action: none;
+  pointer-events: auto;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 12px #583b1c1f);
+}
+.companion-canvas:active {
+  cursor: grabbing;
+}
+.companion-bubble {
+  position: absolute;
+  bottom: calc(100% - 34px);
+  right: 8px;
+  width: max-content;
+  max-width: min(244px, calc(100vw - 32px));
+  padding: 6px 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px 14px 3px 14px;
+  box-shadow: 0 4px 14px #4a351e22;
+  color: var(--ink);
+  font: 600 15px/1.5 var(--pen);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .22s ease, transform .24s ease, bottom .24s ease;
+}
+.companion.is-halo .companion-bubble {
+  bottom: calc(100% + 14px);
+}
+.companion-bubble.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.companion-status {
+  position: absolute;
+  bottom: 34px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  pointer-events: none;
+}
+.companion-bar {
+  position: absolute;
+  left: 50%;
+  top: 108px;
+  width: 0;
+  height: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.companion-bar button {
+  --tx: 0px;
+  --ty: 0px;
+  --delay: 0ms;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 10px #4b351e22;
+  color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) translate(0, 0) scale(.42);
+  transition:
+    transform .28s cubic-bezier(.34, 1.42, .64, 1) var(--delay),
+    opacity .2s ease var(--delay),
+    background .18s ease,
+    color .18s ease,
+    border-color .18s ease;
+}
+.companion-bar button:nth-child(1) { --tx: -84px; --ty: -46px; --delay: 0ms; }
+.companion-bar button:nth-child(2) { --tx: -48px; --ty: -82px; --delay: 28ms; }
+.companion-bar button:nth-child(3) { --tx: 0px;   --ty: -95px; --delay: 56ms; }
+.companion-bar button:nth-child(4) { --tx: 48px;  --ty: -82px; --delay: 84ms; }
+.companion-bar button:nth-child(5) { --tx: 84px;  --ty: -46px; --delay: 112ms; }
+.companion.is-halo .companion-bar button,
+.companion-stage:focus-within .companion-bar button {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(1);
+}
+.companion-bar button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.companion-bar button .icon-play { display: none; }
+.companion-bar button[aria-pressed=true] .icon-pause { display: none; }
+.companion-bar button[aria-pressed=true] .icon-play { display: block; fill: currentColor; stroke: none; }
+.companion-bar button::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font: 11px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .15s ease, transform .15s ease;
+}
+.companion-bar button:hover,
+.companion-bar button:focus-visible {
+  background: var(--wash);
+  color: var(--clay);
+  border-color: var(--clay);
+  z-index: 2;
+}
+.companion.is-halo .companion-bar button:hover {
+  transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(1.1);
+}
+.companion-bar button:hover::after,
+.companion-bar button:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.companion-bar button[aria-pressed=true] {
+  background: var(--leaf);
+  border-color: var(--leaf);
+  color: var(--on-leaf);
+}
+.companion-bar button[aria-pressed=true]:hover {
+  background: var(--hover);
+  color: var(--on-leaf);
+}
+.companion-bar .companion-hide {
+  color: var(--muted);
+}
+.companion-fab {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 14px #49331c24;
+  color: var(--leaf);
+  font: 600 14px/1.2 var(--song);
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.companion-fab:hover {
+  background: var(--wash);
+  color: var(--clay);
+  transform: translateY(-2px);
+}
+.companion.is-collapsed .companion-fab {
+  display: inline-flex;
+}
+@media (hover: none) {
+  .companion.is-ready .companion-bar button {
+    opacity: .96;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(1);
+  }
+  .companion.is-ready .companion-bubble {
+    bottom: calc(100% + 6px);
+  }
+}
+@media (max-width: 760px) {
+  .companion {
+    right: 10px;
+    bottom: 10px;
+  }
+  .companion-stage {
+    width: 178px;
+    padding-top: 38px;
+  }
+  .companion-canvas {
+    width: 170px;
+    height: 212px;
+  }
+  .companion-bar {
+    top: 94px;
+  }
+  .companion-bar button {
+    width: 30px;
+    height: 30px;
+  }
+  .companion-bar button svg {
+    width: 14px;
+    height: 14px;
+  }
+  .companion-bar button:nth-child(1) { --tx: -68px; --ty: -38px; }
+  .companion-bar button:nth-child(2) { --tx: -39px; --ty: -67px; }
+  .companion-bar button:nth-child(3) { --tx: 0px;   --ty: -78px; }
+  .companion-bar button:nth-child(4) { --tx: 39px;  --ty: -67px; }
+  .companion-bar button:nth-child(5) { --tx: 68px;  --ty: -38px; }
+  .companion-bubble {
+    max-width: min(210px, calc(100vw - 24px));
+    font-size: 14px;
+    padding: 5px 11px;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .companion *, .companion *::before, .companion *::after { transition: none !important }
+}
+
+/* 列表与组件目录在挂件展开时为画布和工具留出空间。 */
+@media (min-width: 961px) {
+  body:has(#explore), [data-scene] body { --companion-space: 202px }
+  body:has(#explore) .companion:not(.is-collapsed),
+  [data-scene] .companion:not(.is-collapsed) { right: 0 }
+  body:has(#explore) .companion-stage, [data-scene] .companion-stage { width: var(--companion-space) }
+  body:has(#explore) .companion-canvas, [data-scene] .companion-canvas { width: 192px; height: 254px }
+  body:has(#explore):has(> .companion:not(.is-collapsed)) main {
+    margin-inline-end: max(0px, var(--companion-space) - var(--gutter));
+  }
+  [data-scene] body:not(:has(#explore)):has(> .companion:not(.is-collapsed)) main {
+    margin-inline-end: max(var(--companion-space), (100% - 74rem) / 2);
+    width: calc(100% - var(--gutter) - var(--companion-space));
+  }
+}
+@media (max-width: 660px) {
+  body:has(#explore) .companion { bottom: calc(76px + env(safe-area-inset-bottom)) }
+  body:has(#palettes:not([hidden])) .companion { visibility: hidden }
+}

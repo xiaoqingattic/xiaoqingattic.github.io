@@ -1,15 +1,69 @@
 'use strict';
 
 (() => {
-  const root = document.getElementById('companion');
-  if (!root) return;
+  // 相对入口脚本定位，同一份组件用于根站、子路径与样张。
+  if (document.getElementById('companion') || location.protocol === 'file:') return;
+  const script = document.currentScript;
+  const folder = new URL('live2d/', script.src);
+  const version = new URL(script.src).search;
+  const modelUrl = (base, path) => new URL(path, base).href + version;
+  const SCRIPTS = ['core.js', 'framework.js'].map(name => modelUrl(folder, name));
+  const costumes = {
+    attic: { dir: 'model', label: '电燕机甲' },
+    blue: { dir: 'blue', label: '晴蓝典藏 · 纸船竞速' },
+    island: { dir: 'island', label: '晴岛小邮差' }
+  };
+  // 阁楼手帐的取色也归入最接近的衣橱。
+  const journals = {
+    'cloud-laundry': 'blue', 'snow-ears': 'blue', ants: 'blue',
+    bookbinder: 'island', mushroom: 'island', lotus: 'island'
+  };
+  function currentLook() {
+    const { scene, palette } = document.documentElement.dataset;
+    const id = scene || palette;
+    return Object.hasOwn(costumes, id) ? id : journals[id] || 'attic';
+  }
+  let activeLook;
+  document.body.insertAdjacentHTML('beforeend', `
+  <div role="complementary" id="companion" class="companion" aria-label="小晴 Live2D 互动挂件" hidden>
+    <div class="companion-stage">
+      <output class="companion-bubble" aria-live="polite" hidden></output>
+      <div class="companion-bar" role="toolbar" aria-label="小晴互动控制">
+        <button type="button" data-act="mood" data-tip="酷酷表情" aria-pressed="false" aria-label="切换酷酷表情">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 9-12h-6z"/></svg>
+        </button>
+        <button type="button" data-act="wave" data-tip="打个招呼" aria-label="做个互动动作">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a1.5 1.5 0 0 0-3 0v3M15 9V4.5a1.5 1.5 0 0 0-3 0V9M12 9V5.5a1.5 1.5 0 0 0-3 0V12l-1.6-1.6a1.6 1.6 0 0 0-2.3 2.2l4.4 5.2A6 6 0 0 0 14 20h1a5 5 0 0 0 5-5v-4a1.5 1.5 0 0 0-2 0"/></svg>
+        </button>
+        <button type="button" data-act="zoom" data-tip="切换近景" aria-pressed="false" aria-label="切换近景与全身">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M11 8.5v5M8.5 11h5"/></svg>
+        </button>
+        <button type="button" data-act="pause" data-tip="暂停动画" aria-pressed="false" aria-label="暂停或继续动画">
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6 10 6-10 6z"/></svg>
+        </button>
+        <button type="button" data-act="hide" data-tip="收起小晴" class="companion-hide" aria-label="收起小晴挂件">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <canvas class="companion-canvas" aria-label="小晴 Live2D 形象，可跟随光标、悬停、点击或拖动互动"></canvas>
+      <button type="button" class="companion-status" hidden></button>
+    </div>
+    <button type="button" class="companion-fab" aria-expanded="true" aria-label="展开或收起小晴互动形象">
+      <svg width="22" height="22" aria-hidden="true" viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path fill="#efad46" d="M48 29C52 43 37 51 25 48S7 31 16 20 41 9 48 29Z"/>
+<path stroke="#a6572e" stroke-width="2.6" d="M44 23C53 40 33 51 21 44 9 38 10 21 22 16c9-5 18 0 21 5M29 3l1 6M15 7l3 5M6 16l5 3M3 31l5-1M7 44l5-3M17 53l3-5M30 51l1 6M42 48l4 5M49 40l5 3M51 29h6M49 18l5-3M41 11l3-6"/>
+<path stroke="#533325" stroke-width="2.4" d="M23 29l.2 2m12-3v1.9M27 35q3 3 6-1"/>
+</svg>
 
-  const MODEL_BASE = 'live2d/model/';
-  const modelUrl = (base, path) => base + path + '?v=q10-web1';
-  const SCRIPTS = ['live2d/core.js', 'live2d/framework.js'];
+      <span>展开小晴</span>
+    </button>
+  </div>
+`);
+  const root = document.getElementById('companion');
   const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
   const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isNarrow = () => matchMedia('(max-width: 760px)').matches;
+  const isNarrow = () => matchMedia("(max-width: 960px)").matches;
 
   const canvas = root.querySelector('.companion-canvas');
   const bubble = root.querySelector('.companion-bubble');
@@ -26,8 +80,6 @@
 
   let open = !isNarrow();
   let loaded = false;
-  let loading = false;
-  let failed = false;
   let raf = 0;
   let bubbleTimer = 0;
   let haloTimer = 0;
@@ -73,7 +125,7 @@
 
   const HOVER_LINES = [
     '窗边风挺舒服的，点我打个招呼呀。',
-    '在逛阁楼吗？手帐和短篇都在这边。',
+    '找到喜欢的东西了吗？',
     '双击我可以切换酷酷表情哦。',
     '鼠标动一动，我的目光会跟着你走。'
   ];
@@ -83,13 +135,13 @@
     { id: 'Surprise', hold: 2.1, line: '嗯？发现什么好玩的了？' }
   ];
   const BODY_ACTIONS = [
-    { id: 'Wave', line: '你好呀，欢迎来小晴的阁楼！' },
-    { id: 'Hello', line: '今天也挑一页喜欢的手帐吧。' },
-    { id: 'Laugh', line: '嘿嘿，阁楼里光线正好呢。' },
-    { id: 'Look', line: '我看看……橘猫还在椅子上睡着呢。' }
+    { id: 'Wave', line: '你好呀，我是小晴！' },
+    { id: 'Hello', line: '今天也挑一页喜欢的收藏吧。' },
+    { id: 'Laugh', line: '嘿嘿，今天阳光正好呢。' },
+    { id: 'Look', line: '我看看……那边有什么？' }
   ];
   const FOOT_ACTIONS = [
-    { id: 'Wink', line: '机甲高帮靴踩得可稳啦！' },
+    { id: 'Wink', line: '跟上我的脚步啦！' },
     { id: 'Laugh', line: '别戳鞋尖，会痒的～' }
   ];
 
@@ -158,9 +210,8 @@
       }`
   };
 
-  async function openModel(base, targetCanvas) {
-    const { FileReferences: r } = await json(modelUrl(base, 'Qing.model3.json'));
-    const [mocBytes, meta, images] = await Promise.all([
+  async function readModel(base, r) {
+    const [mocBytes, meta, images, physicsBytes] = await Promise.all([
       get(modelUrl(base, r.Moc)).then(x => x.arrayBuffer()),
       json(modelUrl(base, r.DisplayInfo)),
       Promise.all(r.Textures.map(async path => {
@@ -168,16 +219,18 @@
         img.src = modelUrl(base, path);
         await img.decode();
         return img;
-      }))
+      })),
+      get(modelUrl(base, r.Physics)).then(x => x.arrayBuffer())
     ]);
+    return { mocBytes, meta, images, physicsBytes };
+  }
 
+  function openModel({ mocBytes, meta, images, physicsBytes }, targetCanvas) {
     const C = window.Live2DCubismCore;
     const SDK = window.QingSDK;
     if (!C || !SDK) throw new Error('Live2D 运行库未就绪');
     const moc = C.Moc.fromArrayBuffer(mocBytes);
     if (!moc) throw new Error('MOC3 无法载入');
-    SDK.CubismFramework.startUp();
-    SDK.CubismFramework.initialize();
 
     const model = C.Model.fromMoc(moc);
     const p = model.parameters;
@@ -185,7 +238,6 @@
     const wrapper = new SDK.CubismModel(model);
     wrapper.initialize();
 
-    const physicsBytes = await (await get(base + r.Physics)).arrayBuffer();
     const physics = SDK.CubismPhysics.create(physicsBytes, physicsBytes.byteLength);
     physics.stabilization(wrapper);
 
@@ -211,6 +263,7 @@
         throw new Error(gl.getShaderInfoLog(shader) || '着色器编译失败');
       }
       gl.attachShader(prog, shader);
+      gl.deleteShader(shader);
     }
     gl.linkProgram(prog);
     gl.useProgram(prog);
@@ -281,6 +334,7 @@
     }
 
     function paint({ w, h, s, x, y, dir }) {
+      gl.useProgram(prog);
       gl.viewport(0, 0, targetCanvas.width, targetCanvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
       gl.uniform4f(viewport, 1376 * s * dir / w, 1376 * s / h, 2 * x / w - 1, 1 - 2 * y / h);
@@ -303,7 +357,17 @@
       d.resetDynamicFlags();
     }
 
-    return { update, paint, r, spec };
+    function dispose() {
+      for (const buffers of geometry) {
+        for (const buffer of Object.values(buffers)) gl.deleteBuffer(buffer);
+      }
+      for (const atlas of atlases) gl.deleteTexture(atlas);
+      gl.deleteProgram(prog);
+      physics.release();
+      wrapper.release();
+      moc._release();
+    }
+    return { update, paint, dispose, spec };
   }
 
   function setMood(cool, announce = false) {
@@ -365,7 +429,7 @@
   }
 
   function shouldRun() {
-    return open && loaded && !failed && !document.hidden && !(dialogEl && dialogEl.open);
+    return open && loaded && !document.hidden && !(dialogEl && dialogEl.open);
   }
 
   // Q10 挂件以视线为主。动作和跟随共用角度上限，斜向拖动也只占一次幅度。
@@ -435,6 +499,14 @@
     headBlend += ((hovering && hoverHead ? 1 : 0) - headBlend) * hoverFollow;
 
     const state = { ...values, ...face };
+    if (activeLook === 'island') {
+      // 待机才眨单眼。招手、表情和酷酷模式各自接回完整的双眼控制。
+      const smile = idleWeight * (1 - weight);
+      const wink = { ...faces.Wink, ParamMouthOpenY: 0.75, ParamBlush: 0.32 };
+      for (const [param, value] of Object.entries(wink)) {
+        state[param] += (value - state[param]) * smile;
+      }
+    }
     if (hoverBlend > 0.005 && key === 'Idle') {
       state.ParamAngleZ += hoverBlend * (coolMode ? -2.2 : 3.2);
       if ('ParamWing' in state) state.ParamWing += hoverBlend * 0.32;
@@ -489,47 +561,93 @@
     }
   }
 
+  // 只加载可见造型。相同请求合并，旧请求晚返回时不覆盖新主题。
+  const pending = new Map();
+  let sdkReady;
+  function loadSDK() {
+    if (!sdkReady) sdkReady = (async () => {
+      if (!window.Live2DCubismCore) await loadScript(SCRIPTS[0]);
+      if (!window.QingSDK) await loadScript(SCRIPTS[1]);
+      const sdk = window.QingSDK.CubismFramework;
+      sdk.startUp();
+      sdk.initialize();
+    })().catch(error => { sdkReady = null; throw error; });
+    return sdkReady;
+  }
+
+  async function loadLook(look) {
+    const base = new URL(costumes[look].dir + '/', folder);
+    const read = path => json(modelUrl(base, path));
+    const { FileReferences: r } = await read('Qing.model3.json');
+    const [data, motions, expressions] = await Promise.all([
+      readModel(base, r),
+      Promise.all(Object.entries(r.Motions).map(async ([id, [file]]) => [id, await read(file.File)])),
+      Promise.all(r.Expressions.map(async ({ Name, File }) => {
+        const { Parameters } = await read(File);
+        return [Name, Object.fromEntries(Parameters.map(({ Id, Value }) => [Id, Value]))];
+      })),
+      loadSDK()
+    ]);
+    return { data, clips: Object.fromEntries(motions), faces: Object.fromEntries(expressions) };
+  }
+
   async function initModel() {
-    if (loaded || loading || failed) return;
-    loading = true;
-    setStatus('正在唤醒小晴…');
+    const look = currentLook();
+    setStatus('');
+    if (!open || activeLook === look) return;
+    if (!loaded) setStatus('正在唤醒小晴…');
+    if (pending.has(look)) return;
+    const request = loadLook(look);
+    pending.set(look, request);
     try {
-      for (const src of SCRIPTS) {
-        await loadScript(src);
+      const next = await request;
+      if (!open || look !== currentLook()) return;
+      if (!next.faces.Cool || !next.faces.Daily || !next.faces.Wink || !next.clips.Idle) {
+        throw new Error('缺少待机或表情');
       }
-      rig = await openModel(MODEL_BASE, canvas);
-      clips = {};
-      faces = {};
-      await Promise.all(Object.entries(rig.r.Motions).map(async ([id, [f]]) => {
-        clips[id] = await json(MODEL_BASE + f.File);
-      }));
-      await Promise.all(rig.r.Expressions.map(async ({ Name, File }) => {
-        const { Parameters } = await json(MODEL_BASE + File);
-        faces[Name] = Object.fromEntries(Parameters.map(({ Id, Value }) => [Id, Value]));
-      }));
-      if (!rig.spec.ParamCool || !faces.Cool || !faces.Daily) {
-        throw new Error('模型表情配置不完整');
-      }
+      const nextRig = openModel(next.data, canvas);
+      const first = !loaded;
+      rig?.dispose();
+      rig = nextRig;
+      clips = next.clips;
+      faces = next.faces;
+      activeLook = look;
       loaded = true;
-      loading = false;
-      setStatus('');
+      root.dataset.look = look;
       root.classList.add('is-ready');
-      if (reducedMotion()) {
-        setPaused(true);
-        renderSingleFrame();
-      } else {
-        selectMotion('Wave');
-        setTimeout(() => {
-          if (open && !failed) say('你好呀，我就在阁楼窗边陪你逛。', 3200);
-        }, 450);
-      }
+      canvas.setAttribute('aria-label', '小晴 · ' + costumes[look].label + '，点击或拖动互动');
+      bubble.hidden = true;
+      setStatus('');
+      from = {};
+      values = {};
+      idleWeight = 1;
+      key = 'Idle';
+      t = 0;
+      lead = 0;
+      holdUntil = 0;
+      fromIdle = 1;
+      phase = look === 'blue' ? 1 : 0;
+      if (first && reducedMotion()) setPaused(true);
+      setMood(look === 'blue');
+      if (first && !paused && look === 'attic') selectMotion('Wave');
+      renderSingleFrame();
+      ensureLoop();
     } catch (err) {
-      loading = false;
-      failed = true;
-      setStatus('互动形象暂时打不开');
-      console.warn('[companion]', err);
+      if (open && look === currentLook()) {
+        setStatus('造型加载失败，点此重试');
+        console.warn('[companion]', err);
+      }
+    } finally {
+      pending.delete(look);
     }
   }
+  statusEl.addEventListener('click', initModel);
+  new MutationObserver(initModel).observe(document.documentElement, {
+    attributeFilter: ['data-palette', 'data-scene']
+  });
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => {
+    if (e.matches) setPaused(true);
+  });
 
   function setOpen(nextOpen, deferLoad = false) {
     open = nextOpen;
@@ -537,8 +655,9 @@
     toggleBtn.setAttribute('aria-expanded', String(open));
     stageEl.hidden = !open;
     if (open) {
-      if (!loaded && !loading && !failed) {
+      if (!loaded || currentLook() !== activeLook) {
         if (!deferLoad) initModel();
+        if (loaded) ensureLoop();
       } else {
         renderSingleFrame();
         ensureLoop();
@@ -704,7 +823,7 @@
       { id: 'Wink', line: '眨个眼，祝你今天好心情！' },
       { id: 'Hello', line: '左手也挥一挥～' },
       { id: 'Laugh', line: '哈哈，留下来多坐会儿吧。' },
-      { id: 'Look', line: '四处张望一下阁楼。' }
+      { id: 'Look', line: '让我四处看看。' }
     ];
     const item = list[waveCycle++ % list.length];
     selectMotion(item.id);
@@ -743,8 +862,11 @@
     });
   }
 
-  window.addEventListener('pagehide', () => {
+  window.addEventListener('pageshow', ensureLoop);
+  window.addEventListener('pagehide', event => {
     stopLoop();
+    if (event.persisted || !loaded) return;
+    rig.dispose();
     canvas.getContext('webgl')?.getExtension('WEBGL_lose_context')?.loseContext();
   });
 

@@ -8,6 +8,8 @@ node_modules/
 *.key
 *.png
 !docs/live2d/model/Qing.2048/texture_00.png
+!docs/live2d/blue/Qing.2048/texture_00.png
+!docs/live2d/island/Qing.2048/texture_00.png
 *.jpg
 *.jpeg
 *.zip
