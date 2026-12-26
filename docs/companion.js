@@ -5,6 +5,7 @@
   if (!root) return;
 
   const MODEL_BASE = 'live2d/model/';
+  const modelUrl = (base, path) => base + path + '?v=q10-web1';
   const SCRIPTS = ['live2d/core.js', 'live2d/framework.js'];
   const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
   const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -74,7 +75,7 @@
     '窗边风挺舒服的，点我打个招呼呀。',
     '在逛阁楼吗？手帐和短篇都在这边。',
     '双击我可以切换酷酷表情哦。',
-    '鼠标动一动，我能跟着你转头看。'
+    '鼠标动一动，我的目光会跟着你走。'
   ];
   const HEAD_ACTIONS = [
     { id: 'Shy', hold: 2.6, line: '哎呀，被摸头了……' },
@@ -158,13 +159,13 @@
   };
 
   async function openModel(base, targetCanvas) {
-    const { FileReferences: r } = await json(base + 'Qing.model3.json?v=q10d');
+    const { FileReferences: r } = await json(modelUrl(base, 'Qing.model3.json'));
     const [mocBytes, meta, images] = await Promise.all([
-      get(base + r.Moc + '?v=q10d').then(x => x.arrayBuffer()),
-      json(base + r.DisplayInfo),
+      get(modelUrl(base, r.Moc)).then(x => x.arrayBuffer()),
+      json(modelUrl(base, r.DisplayInfo)),
       Promise.all(r.Textures.map(async path => {
         const img = new Image();
-        img.src = base + path;
+        img.src = modelUrl(base, path);
         await img.decode();
         return img;
       }))
@@ -314,7 +315,10 @@
     if (announce) {
       say(cool ? '酷酷模式上线，小虎牙藏不住啦。' : '换回日常表情啦～');
     }
-    if (paused) renderSingleFrame();
+    if (paused) {
+      phase = targetCool;
+      renderSingleFrame();
+    }
   }
 
   function setPaused(on) {
@@ -322,7 +326,8 @@
     pauseBtn.setAttribute('aria-pressed', String(on));
     pauseBtn.dataset.tip = on ? '继续动画' : '暂停动画';
     pauseBtn.setAttribute('aria-label', on ? '继续动画' : '暂停动画');
-    if (!on) ensureLoop();
+    if (on) stopLoop();
+    else ensureLoop();
   }
 
   function setZoom(isNear) {
@@ -363,6 +368,19 @@
     return open && loaded && !failed && !document.hidden && !(dialogEl && dialogEl.open);
   }
 
+  // Q10 挂件以视线为主。动作和跟随共用角度上限，斜向拖动也只占一次幅度。
+  function followGaze(state) {
+    const length = Math.max(1, Math.hypot(dx, dy));
+    const x = dx / length;
+    const y = dy / length;
+    state.ParamAngleX = clamp(state.ParamAngleX * 0.36 + 6 * x, -10, 10);
+    state.ParamAngleY = clamp(state.ParamAngleY * 0.4 + 4 * y, -6, 6);
+    state.ParamAngleZ = clamp(state.ParamAngleZ * 0.65, -6, 6);
+    state.ParamBodyAngleX = clamp(state.ParamBodyAngleX * 0.5 + x, -3, 3);
+    state.ParamEyeBallX = clamp(state.ParamEyeBallX * 0.75 + 0.78 * x, -0.9, 0.9);
+    state.ParamEyeBallY = clamp(state.ParamEyeBallY * 0.75 + 0.65 * y, -0.8, 0.8);
+  }
+
   function stepFrame(dt) {
     if (!rig || !clips || !faces) return;
     if (!paused) t += dt;
@@ -395,7 +413,6 @@
     }
 
     idleWeight = fromIdle * (1 - blend) + (key === 'Idle' ? blend : 0);
-    const prevPhase = phase;
     phase = clamp(phase + (targetCool ? 1 : -1) * dt / 0.18, 0, 1);
     const weight = phase * phase * (3 - 2 * phase);
     const pose = idleWeight * weight;
@@ -407,38 +424,30 @@
       ParamMouthForm: values.ParamMouthForm * (1 - pose) + faces.Cool.ParamMouthForm * pose
     };
 
-    const follow = 1 - Math.exp(-dt * (dragging ? 15 : 8.5));
+    const follow = paused ? 0 : 1 - Math.exp(-dt * (dragMoved && dragging ? 15 : 8.5));
     const tx = pointerActive ? pointerX : 0;
     const ty = pointerActive ? pointerY : 0;
     dx += (tx - dx) * follow;
     dy += (ty - dy) * follow;
 
-    const hoverFollow = 1 - Math.exp(-dt * 9);
+    const hoverFollow = paused ? 0 : 1 - Math.exp(-dt * 9);
     hoverBlend += ((hovering ? 1 : 0) - hoverBlend) * hoverFollow;
     headBlend += ((hovering && hoverHead ? 1 : 0) - headBlend) * hoverFollow;
 
-    if (!paused || dragging || prevPhase !== phase || Math.abs(tx - dx) > 0.002 || Math.abs(ty - dy) > 0.002) {
-      const state = { ...values, ...face };
-      state.ParamAngleX += dx * (dragging ? 27 : 22);
-      state.ParamAngleY += dy * (dragging ? 22 : 17);
-      state.ParamEyeBallX += dx;
-      state.ParamEyeBallY += dy;
-      if ('ParamBodyAngleX' in state) state.ParamBodyAngleX += dx * 6;
-      if ('ParamHairBack' in state) state.ParamHairBack -= 0.4 * dx;
-
-      if (hoverBlend > 0.005 && key === 'Idle') {
-        state.ParamAngleZ += hoverBlend * (coolMode ? -2.2 : 3.2);
-        if ('ParamWing' in state) state.ParamWing += hoverBlend * 0.32;
-        if (!coolMode) {
-          if ('ParamMouthForm' in state) state.ParamMouthForm = Math.max(state.ParamMouthForm, 0.42 * hoverBlend);
-          if ('ParamBlush' in state) state.ParamBlush = Math.max(state.ParamBlush, 0.24 * hoverBlend + 0.22 * headBlend);
-        }
-        if (headBlend > 0.01 && 'ParamTuft' in state) {
-          state.ParamTuft += Math.sin(t * 7) * 0.28 * headBlend;
-        }
+    const state = { ...values, ...face };
+    if (hoverBlend > 0.005 && key === 'Idle') {
+      state.ParamAngleZ += hoverBlend * (coolMode ? -2.2 : 3.2);
+      if ('ParamWing' in state) state.ParamWing += hoverBlend * 0.32;
+      if (!coolMode) {
+        if ('ParamMouthForm' in state) state.ParamMouthForm = Math.max(state.ParamMouthForm, 0.42 * hoverBlend);
+        if ('ParamBlush' in state) state.ParamBlush = Math.max(state.ParamBlush, 0.24 * hoverBlend + 0.22 * headBlend);
       }
-      rig.update(state, paused ? 0 : dt);
+      if (headBlend > 0.01 && 'ParamTuft' in state) {
+        state.ParamTuft += Math.sin(t * 7) * 0.28 * headBlend;
+      }
     }
+    followGaze(state);
+    rig.update(state, paused ? 0 : dt);
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
@@ -448,7 +457,7 @@
       canvas.height = h;
     }
     const s = near ? Math.min(w / 540, h / 572) : Math.min(w / 660, h / 1024);
-    const x = w / 2 + ((near ? 36 * pose : 0) - 9) * s;
+    const x = w / 2 + ((near ? 18 * pose : 0) - 9) * s;
     const y = h / 2 + (near ? 202 * s : 0);
     rig.paint({ w, h, s, x, y, dir: 1 });
   }
@@ -464,13 +473,11 @@
     const dt = clamp((now - lastTime) / 1000, 0, 0.08);
     lastTime = now;
     stepFrame(dt);
-    if (!paused || Math.abs((pointerActive ? pointerX : 0) - dx) > 0.003 || Math.abs((pointerActive ? pointerY : 0) - dy) > 0.003 || Math.abs(targetCool - phase) > 0.001) {
-      raf = requestAnimationFrame(tick);
-    }
+    if (!paused) raf = requestAnimationFrame(tick);
   }
 
   function ensureLoop() {
-    if (!shouldRun() || raf) return;
+    if (paused || !shouldRun() || raf) return;
     lastTime = performance.now();
     raf = requestAnimationFrame(tick);
   }
@@ -507,12 +514,11 @@
       loading = false;
       setStatus('');
       root.classList.add('is-ready');
-      selectMotion('Wave');
       if (reducedMotion()) {
-        stepFrame(1 / 60);
         setPaused(true);
+        renderSingleFrame();
       } else {
-        ensureLoop();
+        selectMotion('Wave');
         setTimeout(() => {
           if (open && !failed) say('你好呀，我就在阁楼窗边陪你逛。', 3200);
         }, 450);
@@ -544,6 +550,7 @@
       hovering = false;
       hoverHead = false;
       dragging = false;
+      pointerActive = false;
       if (bubble) {
         bubble.classList.remove('show');
         bubble.hidden = true;
@@ -552,7 +559,7 @@
   }
 
   function updateLookFromPointer(clientX, clientY, direct = false) {
-    if (!open || !loaded) return;
+    if (paused || !open || !loaded) return;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     if (direct) {
@@ -628,7 +635,6 @@
     dragMoved = false;
     dragStart = { x: e.clientX, y: e.clientY };
     canvas.setPointerCapture(e.pointerId);
-    updateLookFromPointer(e.clientX, e.clientY, true);
   });
 
   canvas.addEventListener('pointermove', e => {
@@ -640,7 +646,7 @@
     if (dragStart && Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y) > 8) {
       dragMoved = true;
     }
-    updateLookFromPointer(e.clientX, e.clientY, true);
+    if (dragMoved) updateLookFromPointer(e.clientX, e.clientY, true);
   });
 
   function finishPointer(e) {
@@ -651,8 +657,8 @@
     if (e && canvas.hasPointerCapture?.(e.pointerId)) {
       canvas.releasePointerCapture(e.pointerId);
     }
-    if (!hovering) pointerActive = false;
-    if (wasClick && e) handleTap(e.clientY);
+    if (dragMoved || !hovering) pointerActive = false;
+    if (wasClick && e && !paused) handleTap(e.clientY);
   }
 
   canvas.addEventListener('pointerup', finishPointer);
@@ -724,7 +730,7 @@
   const catBtn = document.getElementById('cat');
   if (catBtn) {
     catBtn.addEventListener('click', () => {
-      if (!open || !loaded) return;
+      if (!open || !loaded || paused) return;
       selectMotion('Laugh');
       say('橘猫又霸占了绿椅子啦～');
     });
@@ -732,7 +738,7 @@
   const randomBtn = document.getElementById('random');
   if (randomBtn) {
     randomBtn.addEventListener('click', () => {
-      if (!open || !loaded) return;
+      if (!open || !loaded || paused) return;
       selectMotion('Wink');
     });
   }

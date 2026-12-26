@@ -492,8 +492,8 @@
 			"Name": "CoolLip 单边扬唇"
 		},
 		{
-			"Id": "Fringe",
-			"Name": "Fringe 齐刘海与发顶"
+			"Id": "HairCrown",
+			"Name": "HairCrown 发顶颅壳"
 		},
 		{
 			"Id": "Tuft",
@@ -508,8 +508,16 @@
 			"Name": "TempleL 鬓发L"
 		},
 		{
-			"Id": "FringeFill",
-			"Name": "FringeFill 原眉下方的发丝"
+			"Id": "BangR",
+			"Name": "BangR 右前刘海"
+		},
+		{
+			"Id": "BangL",
+			"Name": "BangL 左前刘海"
+		},
+		{
+			"Id": "BangC",
+			"Name": "BangC 中前刘海"
 		},
 		{
 			"Id": "CoolBrowR",
